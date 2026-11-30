@@ -398,3 +398,4 @@ Candidate verification on Node 22.23.3: both package builds, `pnpm test:all` (78
 
 Protocol guard deny path: `log()` and `update_session()` now test for their folder before `mkdir -p`, so a logged deny forks only `jq` after bash starts.
 The per-call budget test times 20 warm calls after 3 untimed ones and prints p50 and p95, after it failed CI on Node 22 at 25.2ms and 28.3ms against the 25ms P1 budget.
+The CI gate asserts p50 <25ms (the P1 budget) and p95 <50ms, since CI measured p50 11.7 to 13.9ms while shared-runner stalls pushed p95 to 28.8ms.
