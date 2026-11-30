@@ -2,412 +2,12 @@
 // Generated automatically by scripts/sync-registry.js from Reactive-Skills/skills
 export const registrySkills = [
   {
-    "slug": "jsm-workflow",
-    "name": "JSM Workflow",
-    "version": "1.2.1",
-    "schemaVersion": "2.1.0",
-    "category": "Metaprogramming & Lifecycle",
-    "description": "Reactive SDLC coordinator taking software changes from intake to final context sync, implementing the JS Mastery Engineering Workflow (https://jsmastery.com/skills).",
-    "tags": [
-      "jsm-workflow",
-      "jsm",
-      "workflow"
-    ],
-    "strictExecution": true,
-    "featured": true,
-    "priorityBadge": "Flagship / SDLC",
-    "featuredReason": "Reactive SDLC coordinator based on the JS Mastery Engineering Workflow (https://jsmastery.com/skills), orchestrating software changes from intake through architecture, test, verify, review, and context sync with event-bubbled decision reopening.",
-    "initialState": "INIT",
-    "contextKeys": [],
-    "defaultContext": {},
-    "tools": [],
-    "registryRepo": "Reactive-Skills/skills",
-    "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill jsm-workflow",
-    "installCmd": "npx -y @reactive-skills/axi invoke jsm-workflow",
-    "author": "Reactive Skills Core Team",
-    "stateCount": 20,
-    "states": [
-      {
-        "name": "INIT",
-        "description": "Verify reactive runtime before any lifecycle work.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "RUNTIME_READY",
-            "target": "ACTIVE"
-          },
-          {
-            "signal": "SETUP_REQUIRED",
-            "target": "ERROR"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE",
-        "description": "Owns every nonterminal SDLC phase and handles lifecycle-wide decision reopening.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "DECISION_REOPENED",
-            "target": "ACTIVE.ARCHITECT"
-          },
-          {
-            "signal": "DOD_CHANGE_REQUESTED",
-            "target": "ACTIVE.DOD_AMENDMENT"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.INTAKE",
-        "description": "Capture the work request, repo state, and completion target.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "WORK_REQUEST_READY",
-            "target": "ACTIVE.SCOPE"
-          },
-          {
-            "signal": "BUG_FIX_REQUESTED",
-            "target": "ACTIVE.DOD_APPROVAL"
-          },
-          {
-            "signal": "AUDIT_REQUESTED",
-            "target": "ACTIVE.AUDIT"
-          },
-          {
-            "signal": "DIRECT_BUILD_REQUESTED",
-            "target": "ACTIVE.DOD_APPROVAL"
-          },
-          {
-            "signal": "INTAKE_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.SCOPE",
-        "description": "Convert the request into ordered work with acceptance seeds.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "SCOPE_READY",
-            "target": "ACTIVE.ARCHITECT"
-          },
-          {
-            "signal": "SCOPE_ONLY",
-            "target": "ACTIVE.DOD_APPROVAL"
-          },
-          {
-            "signal": "SCOPE_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.ARCHITECT",
-        "description": "Settle load bearing design decisions before implementation.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "SPEC_READY",
-            "target": "ACTIVE.AUDIT"
-          },
-          {
-            "signal": "DOD_AMENDMENT_REQUIRED",
-            "target": "ACTIVE.DOD_AMENDMENT"
-          },
-          {
-            "signal": "DECISION_DEFERRED",
-            "target": "BLOCKED"
-          },
-          {
-            "signal": "DESIGN_FLAW_CONFIRMED",
-            "target": "ACTIVE.SCOPE"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.AUDIT",
-        "description": "Ensure durable project context exists and matches the work area.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "CONTEXT_READY",
-            "target": "ACTIVE.DOD_APPROVAL"
-          },
-          {
-            "signal": "CONTEXT_REFRESHED",
-            "target": "ACTIVE.DEVELOP"
-          },
-          {
-            "signal": "AUDIT_TO_SCOPE",
-            "target": "ACTIVE.SCOPE"
-          },
-          {
-            "signal": "CONTEXT_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DOD_APPROVAL",
-        "description": "Present the complete outcome contract and collect one approval before implementation.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "USER_APPROVED",
-            "target": "ACTIVE.DEVELOP"
-          },
-          {
-            "signal": "USER_REVISION_REQUESTED",
-            "target": "ACTIVE.DOD_APPROVAL"
-          },
-          {
-            "signal": "USER_REJECTED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DOD_AMENDMENT",
-        "description": "Approve a focused DoD diff after an accepted outcome or load-bearing decision changes.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "USER_APPROVED",
-            "target": "ACTIVE.AUDIT"
-          },
-          {
-            "signal": "USER_REVISION_REQUESTED",
-            "target": "ACTIVE.DOD_AMENDMENT"
-          },
-          {
-            "signal": "USER_REJECTED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DOD_AUDIT",
-        "description": "Check every approved criterion, capture evidence, and route failures for repair.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "DOD_CHECK_SUBMITTED",
-            "target": "ACTIVE.DOD_AUDIT",
-            "judgment": {
-              "type": "predicate",
-              "criterion": "Does the delivered output satisfy the single approved assertion in `event.contextUpdates.dod_record.active_check.question` (or `context.dod_record.active_check.question` when this signal omits it), based only on that check's `expected_result` and `evidence`?",
-              "minConfidence": 0.7,
-              "fallbackTarget": "ACTIVE.DEVELOP"
-            }
-          },
-          {
-            "signal": "DOD_AUDIT_PASSED",
-            "target": "COMPLETE",
-            "guard": "(record => Boolean(record) && Array.isArray(record.criteria) && record.criteria.length > 0 && record.criteria.every(item => item && item.status === 'passed' && typeof item.evidence === 'string' && item.evidence.trim().length > 0))((payload.contextUpdates && payload.contextUpdates.dod_record) || context.dod_record)"
-          },
-          {
-            "signal": "DOD_AUDIT_REPAIR_REQUIRED",
-            "target": "ACTIVE.DEVELOP"
-          },
-          {
-            "signal": "DOD_AUDIT_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DEVELOP",
-        "description": "Implement the scoped and designed change.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "DEBUG_NEEDED",
-            "target": "ACTIVE.DEBUG"
-          },
-          {
-            "signal": "BUILD_SKIPPED",
-            "target": "ACTIVE.DOD_AUDIT"
-          },
-          {
-            "signal": "BUILD_READY",
-            "target": "ACTIVE.VERIFY"
-          },
-          {
-            "signal": "DECISION_NEEDED",
-            "target": "ACTIVE.ARCHITECT"
-          },
-          {
-            "signal": "BUILD_FAILED",
-            "target": "ACTIVE.DEBUG"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.VERIFY",
-        "description": "Prove behavior in the real product or service.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "VERIFY_PASSED",
-            "target": "ACTIVE.TEST"
-          },
-          {
-            "signal": "VERIFY_FAILED",
-            "target": "ACTIVE.DEBUG"
-          },
-          {
-            "signal": "VERIFY_DEFERRED",
-            "target": "ACTIVE.TEST"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.TEST",
-        "description": "Write or update tests for durable behavior.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "TEST_PASSED",
-            "target": "ACTIVE.REVIEW"
-          },
-          {
-            "signal": "TEST_FAILED",
-            "target": "ACTIVE.DEBUG"
-          },
-          {
-            "signal": "TEST_DEFERRED",
-            "target": "ACTIVE.REVIEW"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DEBUG",
-        "description": "Reproduce failures, prove the root cause, apply the smallest fix, and verify it.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "BUG_FIXED",
-            "target": "ACTIVE.VERIFY"
-          },
-          {
-            "signal": "DESIGN_FLAW",
-            "target": "ACTIVE.ARCHITECT"
-          },
-          {
-            "signal": "DEBUG_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.REVIEW",
-        "description": "Review the diff for defects, risks, and missed requirements.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "REVIEW_PASSED",
-            "target": "ACTIVE.DOCUMENT"
-          },
-          {
-            "signal": "REVIEW_FINDINGS",
-            "target": "ACTIVE.DEVELOP"
-          },
-          {
-            "signal": "REVIEW_DEFERRED",
-            "target": "ACTIVE.DOCUMENT"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.DOCUMENT",
-        "description": "Write human facing change prose from evidence.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "DOCUMENTED",
-            "target": "ACTIVE.SYNC"
-          },
-          {
-            "signal": "DOCUMENT_DEFERRED",
-            "target": "ACTIVE.SYNC"
-          }
-        ]
-      },
-      {
-        "name": "ACTIVE.SYNC",
-        "description": "Reconcile durable context, scope status, and decision status from repo evidence.",
-        "tools": [],
-        "transitions": [
-          {
-            "signal": "SYNCED",
-            "target": "ACTIVE.DOD_AUDIT"
-          },
-          {
-            "signal": "SYNC_BLOCKED",
-            "target": "BLOCKED"
-          }
-        ]
-      },
-      {
-        "name": "COMPLETE",
-        "description": "Report success after every approved DoD criterion passes with evidence.",
-        "tools": [],
-        "transitions": []
-      },
-      {
-        "name": "BLOCKED",
-        "description": "Report blocked or stopped work and its unmet DoD item or missing decision.",
-        "tools": [],
-        "transitions": []
-      },
-      {
-        "name": "ERROR",
-        "description": "Runtime setup failed or execution became unsafe.",
-        "tools": [],
-        "transitions": []
-      },
-      {
-        "name": "BYPASS_DETECTED",
-        "description": "Bypass detected because execution moved outside the signal contract.",
-        "tools": [],
-        "transitions": []
-      }
-    ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n    INIT --> ACTIVE : RUNTIME_READY\r\n    INIT --> ERROR : SETUP_REQUIRED\r\n\r\n    state ACTIVE {\r\n        [*] --> INTAKE\r\n        INTAKE --> SCOPE : WORK_REQUEST_READY\r\n        INTAKE --> DOD_APPROVAL : BUG_FIX_REQUESTED\r\n        INTAKE --> AUDIT : AUDIT_REQUESTED\r\n        INTAKE --> DOD_APPROVAL : DIRECT_BUILD_REQUESTED\r\n        INTAKE --> BLOCKED : INTAKE_BLOCKED\r\n        SCOPE --> ARCHITECT : SCOPE_READY\r\n        SCOPE --> DOD_APPROVAL : SCOPE_ONLY\r\n        SCOPE --> BLOCKED : SCOPE_BLOCKED\r\n        ARCHITECT --> AUDIT : SPEC_READY\r\n        ARCHITECT --> DOD_AMENDMENT : DOD_AMENDMENT_REQUIRED\r\n        ARCHITECT --> BLOCKED : DECISION_DEFERRED\r\n        ARCHITECT --> SCOPE : DESIGN_FLAW_CONFIRMED\r\n        AUDIT --> DOD_APPROVAL : CONTEXT_READY\r\n        AUDIT --> DEVELOP : CONTEXT_REFRESHED\r\n        AUDIT --> SCOPE : AUDIT_TO_SCOPE\r\n        AUDIT --> BLOCKED : CONTEXT_BLOCKED\r\n        DOD_APPROVAL --> DEVELOP : USER_APPROVED\r\n        DOD_APPROVAL --> DOD_APPROVAL : USER_REVISION_REQUESTED\r\n        DOD_APPROVAL --> BLOCKED : USER_REJECTED\r\n        DOD_AMENDMENT --> AUDIT : USER_APPROVED\r\n        DOD_AMENDMENT --> DOD_AMENDMENT : USER_REVISION_REQUESTED\r\n        DOD_AMENDMENT --> BLOCKED : USER_REJECTED\r\n        DOD_AUDIT --> DOD_AUDIT : DOD_CHECK_SUBMITTED [Jev probability >= 0.85]\r\n        DOD_AUDIT --> DEVELOP : DOD_CHECK_SUBMITTED [Jev probability < 0.85]\r\n        DOD_AUDIT --> COMPLETE : DOD_AUDIT_PASSED [all criteria passed with evidence]\r\n        DOD_AUDIT --> DEVELOP : DOD_AUDIT_REPAIR_REQUIRED\r\n        DOD_AUDIT --> BLOCKED : DOD_AUDIT_BLOCKED\r\n        DEVELOP --> DEBUG : DEBUG_NEEDED\r\n        DEVELOP --> DOD_AUDIT : BUILD_SKIPPED\r\n        DEVELOP --> VERIFY : BUILD_READY\r\n        DEVELOP --> ARCHITECT : DECISION_NEEDED\r\n        DEVELOP --> DEBUG : BUILD_FAILED\r\n        VERIFY --> TEST : VERIFY_PASSED\r\n        VERIFY --> DEBUG : VERIFY_FAILED\r\n        VERIFY --> TEST : VERIFY_DEFERRED\r\n        TEST --> REVIEW : TEST_PASSED\r\n        TEST --> DEBUG : TEST_FAILED\r\n        TEST --> REVIEW : TEST_DEFERRED\r\n        DEBUG --> VERIFY : BUG_FIXED\r\n        DEBUG --> ARCHITECT : DESIGN_FLAW\r\n        DEBUG --> BLOCKED : DEBUG_BLOCKED\r\n        REVIEW --> DOCUMENT : REVIEW_PASSED\r\n        REVIEW --> DEVELOP : REVIEW_FINDINGS\r\n        REVIEW --> DOCUMENT : REVIEW_DEFERRED\r\n        DOCUMENT --> SYNC : DOCUMENTED\r\n        DOCUMENT --> SYNC : DOCUMENT_DEFERRED\r\n        SYNC --> DOD_AUDIT : SYNCED\r\n        SYNC --> BLOCKED : SYNC_BLOCKED\r\n    }\r\n\r\n    ACTIVE --> ARCHITECT : DECISION_REOPENED\r\n    ACTIVE --> DOD_AMENDMENT : DOD_CHANGE_REQUESTED\r\n    COMPLETE --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]\r\n    state BYPASS_DETECTED",
-    "instructionBytes": {
-      "skillDocBytes": 5407,
-      "stateBytes": [
-        1383,
-        1301,
-        770,
-        714,
-        1011,
-        1215,
-        1430,
-        1210,
-        1232,
-        1340,
-        1785,
-        581,
-        750,
-        1193,
-        1301,
-        1043,
-        1252,
-        1278,
-        1340
-      ]
-    }
-  },
-  {
     "slug": "skill-manager",
     "name": "Skill Manager",
-    "version": "1.3.0",
+    "version": "1.6.3",
     "schemaVersion": "2.1.0",
     "category": "Metaprogramming & Lifecycle",
-    "description": "Full CRUD lifecycle management for reactive skills - CREATE UPDATE DELETE MIGRATE_LEGACY and MIGRATE_REACTIVE with pre-COMMIT approval best-effort rollback and manifest snapshot projection",
+    "description": "Full CRUD lifecycle management for skills - CREATE (standard or reactive) UPDATE DELETE MIGRATE_LEGACY and MIGRATE_REACTIVE with pre-COMMIT approval best-effort rollback and manifest snapshot projection",
     "tags": [
       "skill-manager",
       "skill",
@@ -427,7 +27,9 @@ export const registrySkills = [
       "target_version",
       "authoring_source",
       "target_skill_dir",
-      "manager_skill_dir"
+      "manager_skill_dir",
+      "target_type",
+      "revision_feedback"
     ],
     "defaultContext": {},
     "tools": [
@@ -443,7 +45,7 @@ export const registrySkills = [
     "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill skill-manager",
     "installCmd": "npx -y @reactive-skills/axi invoke skill-manager",
     "author": "Reactive Skills Core Team",
-    "stateCount": 22,
+    "stateCount": 24,
     "states": [
       {
         "name": "INIT",
@@ -580,8 +182,23 @@ export const registrySkills = [
             "target": "EXECUTING"
           },
           {
+            "signal": "USER_REVISE",
+            "target": "REVISING"
+          },
+          {
             "signal": "USER_REJECTED",
-            "target": "ERROR"
+            "target": "CANCELLED"
+          }
+        ]
+      },
+      {
+        "name": "REVISING",
+        "description": "Operational state REVISING",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "PLAN_READY",
+            "target": "APPROVING"
           }
         ]
       },
@@ -811,6 +428,12 @@ export const registrySkills = [
         "transitions": []
       },
       {
+        "name": "CANCELLED",
+        "description": "Operational state CANCELLED",
+        "tools": [],
+        "transitions": []
+      },
+      {
         "name": "ERROR",
         "description": "Operational state ERROR",
         "tools": [
@@ -819,43 +442,45 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    %% Bootloader & Runtime Verification\n    INIT --> READY : RUNTIME_READY\n    INIT --> SETUP_RUNTIME : SETUP_REQUIRED\n\n    SETUP_RUNTIME --> READY : SETUP_COMPLETE [exit_code == 0]\n    SETUP_RUNTIME --> ERROR : SETUP_FAILED [exit_code != 0]\n\n    READY --> PARSING : USER_INVOKED [skill_name != null]\n\n    PARSING --> DETECTING : PARSED [valid operation]\n    PARSING --> ERROR : ERROR [invalid operation]\n\n    %% Existence & Mode Detection\n    DETECTING --> PLANNING : NOT_EXISTS_CREATE [operation == CREATE]\n    DETECTING --> ERROR : EXISTS_CREATE [operation == CREATE]\n    DETECTING --> PLANNING : EXISTS_UPDATE_DELETE [operation in UPDATE, DELETE]\n    DETECTING --> ERROR : NOT_EXISTS_UPDATE_DELETE [operation in UPDATE, DELETE]\n    DETECTING --> BACKING_UP_MIGRATE : IS_LEGACY [operation == MIGRATE_LEGACY]\n    DETECTING --> ERROR : IS_NOT_LEGACY [operation == MIGRATE_LEGACY]\n    DETECTING --> BACKING_UP_MIGRATE : IS_V1_REACTIVE [operation == MIGRATE_REACTIVE]\n    DETECTING --> ERROR : NOT_V1_REACTIVE [operation == MIGRATE_REACTIVE]\n\n    %% CREATE / UPDATE / DELETE Lifecycle Branch\n    PLANNING --> APPROVING : PLAN_READY\n    APPROVING --> EXECUTING : USER_APPROVED\n    APPROVING --> ERROR : USER_REJECTED\n    EXECUTING --> VERIFYING : EXECUTED\n    VERIFYING --> PROJECTING : VERIFIED_OK [exit_code == 0]\n    VERIFYING --> ROLLING_BACK : VERIFIED_FAIL [exit_code != 0]\n    ROLLING_BACK --> ERROR : ROLLED_BACK\n    ROLLING_BACK --> ERROR : ROLLBACK_FAILED\n\n    %% Migration Branch (MIGRATE_LEGACY / MIGRATE_REACTIVE)\n    BACKING_UP_MIGRATE --> INFERRING_LEGACY : BACKED_UP_LEGACY [operation == MIGRATE_LEGACY]\n    BACKING_UP_MIGRATE --> INSPECTING_REACTIVE : BACKED_UP_REACTIVE [operation == MIGRATE_REACTIVE]\n\n    INFERRING_LEGACY --> PLANNING_MIGRATE : INFERRED [confidence >= 0.5]\n    INFERRING_LEGACY --> GRILLING_MIGRATE : LOW_CONFIDENCE [confidence < 0.5]\n    GRILLING_MIGRATE --> PLANNING_MIGRATE : GRILL_COMPLETE\n\n    INSPECTING_REACTIVE --> PLANNING_MIGRATE : INSPECTED\n\n    PLANNING_MIGRATE --> APPROVING_MIGRATE : PLAN_READY\n    APPROVING_MIGRATE --> EXECUTING_MIGRATE : USER_APPROVED\n    APPROVING_MIGRATE --> RESTORING_MIGRATE : USER_REJECTED\n    EXECUTING_MIGRATE --> VERIFYING_MIGRATE : EXECUTED\n    VERIFYING_MIGRATE --> PROJECTING : VERIFIED_OK [exit_code == 0]\n    VERIFYING_MIGRATE --> RESTORING_MIGRATE : VERIFIED_FAIL [exit_code != 0]\n    RESTORING_MIGRATE --> ERROR : RESTORED\n    RESTORING_MIGRATE --> ERROR : RESTORE_FAILED\n\n    %% Projection & Terminal States\n    PROJECTING --> SUCCESS : PROJECTED\n    SUCCESS --> [*]\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    %% Bootloader & Runtime Verification\n    INIT --> READY : RUNTIME_READY\n    INIT --> SETUP_RUNTIME : SETUP_REQUIRED\n\n    SETUP_RUNTIME --> READY : SETUP_COMPLETE [exit_code == 0]\n    SETUP_RUNTIME --> ERROR : SETUP_FAILED [exit_code != 0]\n\n    READY --> PARSING : USER_INVOKED [skill_name != null]\n\n    PARSING --> DETECTING : PARSED [valid operation]\n    PARSING --> ERROR : ERROR [invalid operation]\n\n    %% Existence & Mode Detection\n    DETECTING --> PLANNING : NOT_EXISTS_CREATE [operation == CREATE]\n    DETECTING --> ERROR : EXISTS_CREATE [operation == CREATE]\n    DETECTING --> PLANNING : EXISTS_UPDATE_DELETE [operation in UPDATE, DELETE]\n    DETECTING --> ERROR : NOT_EXISTS_UPDATE_DELETE [operation in UPDATE, DELETE]\n    DETECTING --> BACKING_UP_MIGRATE : IS_LEGACY [operation == MIGRATE_LEGACY]\n    DETECTING --> ERROR : IS_NOT_LEGACY [operation == MIGRATE_LEGACY]\n    DETECTING --> BACKING_UP_MIGRATE : IS_V1_REACTIVE [operation == MIGRATE_REACTIVE]\n    DETECTING --> ERROR : NOT_V1_REACTIVE [operation == MIGRATE_REACTIVE]\n\n    %% CREATE / UPDATE / DELETE Lifecycle Branch\n    PLANNING --> APPROVING : PLAN_READY\n    APPROVING --> EXECUTING : USER_APPROVED\n    APPROVING --> REVISING : USER_REVISE\n    REVISING --> APPROVING : PLAN_READY\n    APPROVING --> CANCELLED : USER_REJECTED\n    EXECUTING --> VERIFYING : EXECUTED\n    VERIFYING --> PROJECTING : VERIFIED_OK [exit_code == 0]\n    VERIFYING --> ROLLING_BACK : VERIFIED_FAIL [exit_code != 0]\n    ROLLING_BACK --> ERROR : ROLLED_BACK\n    ROLLING_BACK --> ERROR : ROLLBACK_FAILED\n\n    %% Migration Branch (MIGRATE_LEGACY / MIGRATE_REACTIVE)\n    BACKING_UP_MIGRATE --> INFERRING_LEGACY : BACKED_UP_LEGACY [operation == MIGRATE_LEGACY]\n    BACKING_UP_MIGRATE --> INSPECTING_REACTIVE : BACKED_UP_REACTIVE [operation == MIGRATE_REACTIVE]\n\n    INFERRING_LEGACY --> PLANNING_MIGRATE : INFERRED [confidence >= 0.5]\n    INFERRING_LEGACY --> GRILLING_MIGRATE : LOW_CONFIDENCE [confidence < 0.5]\n    GRILLING_MIGRATE --> PLANNING_MIGRATE : GRILL_COMPLETE\n\n    INSPECTING_REACTIVE --> PLANNING_MIGRATE : INSPECTED\n\n    PLANNING_MIGRATE --> APPROVING_MIGRATE : PLAN_READY\n    APPROVING_MIGRATE --> EXECUTING_MIGRATE : USER_APPROVED\n    APPROVING_MIGRATE --> RESTORING_MIGRATE : USER_REJECTED\n    EXECUTING_MIGRATE --> VERIFYING_MIGRATE : EXECUTED\n    VERIFYING_MIGRATE --> PROJECTING : VERIFIED_OK [exit_code == 0]\n    VERIFYING_MIGRATE --> RESTORING_MIGRATE : VERIFIED_FAIL [exit_code != 0]\n    RESTORING_MIGRATE --> ERROR : RESTORED\n    RESTORING_MIGRATE --> ERROR : RESTORE_FAILED\n\n    %% Projection & Terminal States\n    PROJECTING --> SUCCESS : PROJECTED\n    SUCCESS --> [*]\n    CANCELLED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/skill-manager/{{context.skill_name}}-snapshot.md",
       ".docs/skill-manager/inventory.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 18375,
+      "skillDocBytes": 19906,
       "stateBytes": [
-        3769,
+        5399,
         505,
-        953,
-        3152,
+        1117,
+        344,
+        2672,
         410,
-        4946,
-        2285,
+        7529,
+        2498,
         688,
         759,
         1939,
-        733,
-        1554,
-        4719,
+        702,
+        1590,
+        7489,
         625,
-        243,
+        615,
         1374,
-        522,
-        451,
-        622,
-        263,
-        5837,
-        976
+        654,
+        1931,
+        1720,
+        794,
+        443,
+        8531,
+        1259
       ]
     }
   },
   {
     "slug": "api-contract",
     "name": "API Contract",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "OpenAPI/Swagger spec vs client code drift detector — parses spec, walks fetch/axios calls, detects mismatches",
@@ -876,7 +501,8 @@ export const registrySkills = [
       "missing_endpoints",
       "type_mismatches",
       "deprecated_usage",
-      "coverage_matrix"
+      "coverage_matrix",
+      "revision_feedback"
     ],
     "defaultContext": {
       "api_spec_path": null,
@@ -887,7 +513,8 @@ export const registrySkills = [
       "missing_endpoints": [],
       "type_mismatches": [],
       "deprecated_usage": [],
-      "coverage_matrix": {}
+      "coverage_matrix": {},
+      "revision_feedback": null
     },
     "tools": [
       "view_file",
@@ -947,6 +574,10 @@ export const registrySkills = [
             "signal": "OPENAPI_CHECK_DONE",
             "target": "VALIDATION_PIPELINE.SCHEMA_VALIDATION.TYPE_COMPATIBILITY",
             "guard": "event.payload.exit_code === 0"
+          },
+          {
+            "signal": "OPENAPI_CHECK_FAILED",
+            "target": "ERROR"
           }
         ]
       },
@@ -962,6 +593,10 @@ export const registrySkills = [
             "signal": "TYPE_CHECK_DONE",
             "target": "VALIDATION_PIPELINE.SCHEMA_VALIDATION.BREAKING_CHANGE_DETECTION",
             "guard": "event.payload.exit_code === 0"
+          },
+          {
+            "signal": "TYPE_MISMATCH_FOUND",
+            "target": "ERROR"
           }
         ]
       },
@@ -992,6 +627,10 @@ export const registrySkills = [
             "signal": "EXAMPLE_CHECK_DONE",
             "target": "VALIDATION_PIPELINE.DRIFT_DIFFING",
             "guard": "event.payload.exit_code === 0"
+          },
+          {
+            "signal": "EXAMPLE_MISMATCH_FOUND",
+            "target": "ERROR"
           }
         ]
       },
@@ -1109,35 +748,35 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> DISCOVER_APIS\r\n    DISCOVER_APIS --> VALIDATION_PIPELINE: SPEC_LOADED [spec and code paths valid]\r\n\r\n    state VALIDATION_PIPELINE {\r\n        [*] --> SCHEMA_VALIDATION\r\n\r\n        state SCHEMA_VALIDATION {\r\n            [*] --> OPENAPI_CHECK\r\n            OPENAPI_CHECK --> TYPE_COMPATIBILITY: OPENAPI_CHECK_DONE [exit_code == 0]\r\n            TYPE_COMPATIBILITY --> BREAKING_CHANGE_DETECTION: TYPE_CHECK_DONE [exit_code == 0]\r\n            BREAKING_CHANGE_DETECTION --> EXAMPLE_CONFORMANCE: BREAKING_CHECK_DONE [exit_code == 0]\r\n        }\r\n\r\n        SCHEMA_VALIDATION --> DRIFT_DIFFING: EXAMPLE_CHECK_DONE [exit_code == 0]\r\n    }\r\n\r\n    %% External transitions from VALIDATION_PIPELINE\r\n    VALIDATION_PIPELINE --> BLOCKED: SECURITY_CRITICAL_FOUND [severity == critical]\r\n    DRIFT_DIFFING --> DRIFT_ANALYSIS: DRIFT_DIFFED [exit_code == 0]\r\n\r\n    DRIFT_ANALYSIS --> REPORT: DRIFT_CLASSIFIED\r\n    DRIFT_ANALYSIS --> BLOCKED: CRITICAL_DRIFT [severity == critical]\r\n\r\n    state REPORT {\r\n        [*] --> VIOLATION_SUMMARY\r\n        VIOLATION_SUMMARY --> FIX_RECOMMENDATIONS: SUMMARY_GENERATED\r\n    }\r\n\r\n    %% External transitions from REPORT\r\n    REPORT --> ERROR: REPORT_ERROR\r\n    FIX_RECOMMENDATIONS --> GATE: RECOMMENDATIONS_GENERATED\r\n\r\n    GATE --> COMPLETED: USER_APPROVED [approved == true]\r\n    GATE --> DRIFT_ANALYSIS: USER_REQUEST_REVISIONS [revisions_requested == true]\r\n    GATE --> BLOCKED: USER_REJECTED [rejected == true]\r\n\r\n    COMPLETED --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> DISCOVER_APIS\n    DISCOVER_APIS --> VALIDATION_PIPELINE: SPEC_LOADED [spec and code paths valid]\n\n    state VALIDATION_PIPELINE {\n        [*] --> SCHEMA_VALIDATION\n\n        state SCHEMA_VALIDATION {\n            [*] --> OPENAPI_CHECK\n            OPENAPI_CHECK --> TYPE_COMPATIBILITY: OPENAPI_CHECK_DONE [exit_code == 0]\n            TYPE_COMPATIBILITY --> BREAKING_CHANGE_DETECTION: TYPE_CHECK_DONE [exit_code == 0]\n            BREAKING_CHANGE_DETECTION --> EXAMPLE_CONFORMANCE: BREAKING_CHECK_DONE [exit_code == 0]\n        }\n\n        SCHEMA_VALIDATION --> DRIFT_DIFFING: EXAMPLE_CHECK_DONE [exit_code == 0]\n    }\n\n    OPENAPI_CHECK --> ERROR: OPENAPI_CHECK_FAILED\n    TYPE_COMPATIBILITY --> ERROR: TYPE_MISMATCH_FOUND\n    EXAMPLE_CONFORMANCE --> ERROR: EXAMPLE_MISMATCH_FOUND\n\n    %% External transitions from VALIDATION_PIPELINE\n    VALIDATION_PIPELINE --> BLOCKED: SECURITY_CRITICAL_FOUND [severity == critical]\n    DRIFT_DIFFING --> DRIFT_ANALYSIS: DRIFT_DIFFED [exit_code == 0]\n\n    DRIFT_ANALYSIS --> REPORT: DRIFT_CLASSIFIED\n    DRIFT_ANALYSIS --> BLOCKED: CRITICAL_DRIFT [severity == critical]\n\n    state REPORT {\n        [*] --> VIOLATION_SUMMARY\n        VIOLATION_SUMMARY --> FIX_RECOMMENDATIONS: SUMMARY_GENERATED\n    }\n\n    %% External transitions from REPORT\n    REPORT --> ERROR: REPORT_ERROR\n    FIX_RECOMMENDATIONS --> GATE: RECOMMENDATIONS_GENERATED\n\n    GATE --> COMPLETED: USER_APPROVED [approved == true]\n    GATE --> DRIFT_ANALYSIS: USER_REQUEST_REVISIONS [revisions_requested == true]\n    GATE --> BLOCKED: USER_REJECTED [rejected == true]\n\n    COMPLETED --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/api-contract/drift.md",
       ".docs/api-contract/coverage.md",
       ".docs/api-contract/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2803,
+      "skillDocBytes": 2945,
       "stateBytes": [
         1076,
         452,
         1272,
-        1369,
-        1122,
-        1237,
+        1482,
+        1213,
+        1310,
         1477,
         1245,
         1220,
         1028,
-        1028,
-        1108,
-        1084
+        1107,
+        1160,
+        1140
       ]
     }
   },
   {
     "slug": "browser-verifier",
     "name": "Browser Verifier",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "Automated browser verification reactive skill that launches headless browser sessions, verifies DOM states, intercepts console errors, and captures visual artifacts.",
@@ -1186,7 +825,7 @@ export const registrySkills = [
           {
             "signal": "CONFIGURE",
             "target": "BOOT",
-            "guard": "Boolean(context.target_url)"
+            "guard": "Boolean(context.target_url) && Array.isArray(context.assertion_rules) && context.assertion_rules.length > 0"
           },
           {
             "signal": "ABORT",
@@ -1316,9 +955,9 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> BOOT: CONFIGURE\r\n    INTAKE --> ERROR: ABORT\r\n\r\n    BOOT --> NAVIGATE: READY\r\n    BOOT --> ERROR: FAIL\r\n\r\n    NAVIGATE --> ASSERT_DOM: LOADED\r\n    NAVIGATE --> BLOCKED: NETWORK_FAIL\r\n    NAVIGATE --> ERROR: FAIL\r\n\r\n    ASSERT_DOM --> INSPECT_CONSOLE: VERIFIED\r\n    ASSERT_DOM --> BLOCKED: ASSERTION_FAIL\r\n    ASSERT_DOM --> ERROR: FAIL\r\n\r\n    INSPECT_CONSOLE --> CAPTURE_ARTIFACT: CLEAN\r\n    INSPECT_CONSOLE --> BLOCKED: ERRORS_FOUND\r\n    INSPECT_CONSOLE --> ERROR: FAIL\r\n\r\n    CAPTURE_ARTIFACT --> GATE: CAPTURED\r\n    CAPTURE_ARTIFACT --> ERROR: FAIL\r\n\r\n    GATE --> SUCCESS: APPROVE\r\n    GATE --> BLOCKED: REJECT\r\n\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> BOOT: CONFIGURE [target_url and assertion_rules set]\n    INTAKE --> ERROR: ABORT\n\n    BOOT --> NAVIGATE: READY\n    BOOT --> ERROR: FAIL\n\n    NAVIGATE --> ASSERT_DOM: LOADED\n    NAVIGATE --> BLOCKED: NETWORK_FAIL\n    NAVIGATE --> ERROR: FAIL\n\n    ASSERT_DOM --> INSPECT_CONSOLE: VERIFIED\n    ASSERT_DOM --> BLOCKED: ASSERTION_FAIL\n    ASSERT_DOM --> ERROR: FAIL\n\n    INSPECT_CONSOLE --> CAPTURE_ARTIFACT: CLEAN\n    INSPECT_CONSOLE --> BLOCKED: ERRORS_FOUND\n    INSPECT_CONSOLE --> ERROR: FAIL\n\n    CAPTURE_ARTIFACT --> GATE: CAPTURED\n    CAPTURE_ARTIFACT --> ERROR: FAIL\n\n    GATE --> SUCCESS: APPROVE\n    GATE --> BLOCKED: REJECT\n\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "instructionBytes": {
-      "skillDocBytes": 1910,
+      "skillDocBytes": 2052,
       "stateBytes": [
         482,
         352,
@@ -1327,7 +966,7 @@ export const registrySkills = [
         274,
         430,
         493,
-        490,
+        670,
         503,
         304
       ]
@@ -1336,7 +975,7 @@ export const registrySkills = [
   {
     "slug": "build-advisor",
     "name": "Build Advisor",
-    "version": "1.0.1",
+    "version": "1.0.5",
     "schemaVersion": "2.1.0",
     "category": "General",
     "description": "Develop worthwhile products, challenge existing ideas and experiences, or advise builders on product, leadership, team, business, and career decisions using contextual principles from Tony Fadell's Build.",
@@ -1731,13 +1370,13 @@ export const registrySkills = [
         }
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n    state \"INIT\" as INIT\r\n    state \"ACTIVE\" as ACTIVE {\r\n        [*] --> ACTIVE__FRAME\r\n        state \"FRAME\" as ACTIVE__FRAME\r\n        state \"DEVELOP\" as ACTIVE__DEVELOP {\r\n            [*] --> ACTIVE__DEVELOP__PROBLEM\r\n            state \"PROBLEM\" as ACTIVE__DEVELOP__PROBLEM\r\n            state \"STORY\" as ACTIVE__DEVELOP__STORY\r\n            state \"EXPERIENCE\" as ACTIVE__DEVELOP__EXPERIENCE\r\n            state \"LEARNING\" as ACTIVE__DEVELOP__LEARNING\r\n        }\r\n        state \"CHALLENGE\" as ACTIVE__CHALLENGE {\r\n            [*] --> ACTIVE__CHALLENGE__INSPECT\r\n            state \"INSPECT\" as ACTIVE__CHALLENGE__INSPECT\r\n            state \"STRESS_TEST\" as ACTIVE__CHALLENGE__STRESS_TEST\r\n            state \"VERDICT\" as ACTIVE__CHALLENGE__VERDICT\r\n        }\r\n        state \"ADVISE\" as ACTIVE__ADVISE {\r\n            [*] --> ACTIVE__ADVISE__DIAGNOSE\r\n            state \"DIAGNOSE\" as ACTIVE__ADVISE__DIAGNOSE\r\n            state \"OPTIONS\" as ACTIVE__ADVISE__OPTIONS\r\n            state \"RECOMMEND\" as ACTIVE__ADVISE__RECOMMEND\r\n        }\r\n        state \"DECISION\" as ACTIVE__DECISION\r\n        state \"NEXT_ACTION\" as ACTIVE__NEXT_ACTION\r\n        state \"AWAIT_EVIDENCE\" as ACTIVE__AWAIT_EVIDENCE\r\n    }\r\n    state \"COMPLETED\" as COMPLETED\r\n    state \"CANCELLED\" as CANCELLED\r\n    state \"BYPASS_DETECTED\" as BYPASS_DETECTED\r\n    INIT --> ACTIVE : RUNTIME_READY\r\n    INIT --> BYPASS_DETECTED : SETUP_REQUIRED\r\n    ACTIVE --> ACTIVE__FRAME : ROUTE_CHANGED\r\n    ACTIVE --> ACTIVE__FRAME : SITUATION_CHANGED\r\n    ACTIVE --> CANCELLED : CANCEL\r\n    ACTIVE__FRAME --> ACTIVE__DEVELOP : DEVELOP_SELECTED\r\n    ACTIVE__FRAME --> ACTIVE__CHALLENGE : CHALLENGE_SELECTED\r\n    ACTIVE__FRAME --> ACTIVE__ADVISE : ADVISE_SELECTED\r\n    ACTIVE__DEVELOP --> ACTIVE__DEVELOP__PROBLEM : REVISE_PROBLEM\r\n    ACTIVE__DEVELOP__PROBLEM --> ACTIVE__DEVELOP__STORY : PROBLEM_FRAMED\r\n    ACTIVE__DEVELOP__STORY --> ACTIVE__DEVELOP__EXPERIENCE : STORY_READY\r\n    ACTIVE__DEVELOP__EXPERIENCE --> ACTIVE__DEVELOP__LEARNING : EXPERIENCE_READY\r\n    ACTIVE__DEVELOP__EXPERIENCE --> ACTIVE__DEVELOP__STORY : REVISE_STORY\r\n    ACTIVE__DEVELOP__LEARNING --> ACTIVE__DECISION : DEVELOPMENT_READY\r\n    ACTIVE__CHALLENGE --> ACTIVE__CHALLENGE__INSPECT : REVISE_REVIEW\r\n    ACTIVE__CHALLENGE__INSPECT --> ACTIVE__CHALLENGE__STRESS_TEST : REVIEW_SCOPED\r\n    ACTIVE__CHALLENGE__STRESS_TEST --> ACTIVE__CHALLENGE__VERDICT : TESTS_DEFINED\r\n    ACTIVE__CHALLENGE__VERDICT --> ACTIVE__DECISION : VERDICT_READY\r\n    ACTIVE__ADVISE --> ACTIVE__ADVISE__DIAGNOSE : REVISE_DIAGNOSIS\r\n    ACTIVE__ADVISE__DIAGNOSE --> ACTIVE__ADVISE__OPTIONS : DIAGNOSIS_READY\r\n    ACTIVE__ADVISE__OPTIONS --> ACTIVE__ADVISE__RECOMMEND : OPTIONS_READY\r\n    ACTIVE__ADVISE__RECOMMEND --> ACTIVE__DECISION : ADVICE_READY\r\n    ACTIVE__DECISION --> ACTIVE__NEXT_ACTION : DECISION_ACCEPTED\r\n    ACTIVE__DECISION --> ACTIVE__FRAME : DECISION_REVISED\r\n    ACTIVE__NEXT_ACTION --> ACTIVE__AWAIT_EVIDENCE : ACTION_PLANNED\r\n    ACTIVE__NEXT_ACTION --> COMPLETED : HANDOFF_READY\r\n    ACTIVE__AWAIT_EVIDENCE --> ACTIVE__FRAME : RESULTS_RECEIVED\r\n    COMPLETED --> [*]\r\n    CANCELLED --> [*]\r\n    BYPASS_DETECTED --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    state \"INIT\" as INIT\n    state \"ACTIVE\" as ACTIVE {\n        [*] --> ACTIVE__FRAME\n        state \"FRAME\" as ACTIVE__FRAME\n        state \"DEVELOP\" as ACTIVE__DEVELOP {\n            [*] --> ACTIVE__DEVELOP__PROBLEM\n            state \"PROBLEM\" as ACTIVE__DEVELOP__PROBLEM\n            state \"STORY\" as ACTIVE__DEVELOP__STORY\n            state \"EXPERIENCE\" as ACTIVE__DEVELOP__EXPERIENCE\n            state \"LEARNING\" as ACTIVE__DEVELOP__LEARNING\n        }\n        state \"CHALLENGE\" as ACTIVE__CHALLENGE {\n            [*] --> ACTIVE__CHALLENGE__INSPECT\n            state \"INSPECT\" as ACTIVE__CHALLENGE__INSPECT\n            state \"STRESS_TEST\" as ACTIVE__CHALLENGE__STRESS_TEST\n            state \"VERDICT\" as ACTIVE__CHALLENGE__VERDICT\n        }\n        state \"ADVISE\" as ACTIVE__ADVISE {\n            [*] --> ACTIVE__ADVISE__DIAGNOSE\n            state \"DIAGNOSE\" as ACTIVE__ADVISE__DIAGNOSE\n            state \"OPTIONS\" as ACTIVE__ADVISE__OPTIONS\n            state \"RECOMMEND\" as ACTIVE__ADVISE__RECOMMEND\n        }\n        state \"DECISION\" as ACTIVE__DECISION\n        state \"NEXT_ACTION\" as ACTIVE__NEXT_ACTION\n        state \"AWAIT_EVIDENCE\" as ACTIVE__AWAIT_EVIDENCE\n    }\n    state \"COMPLETED\" as COMPLETED\n    state \"CANCELLED\" as CANCELLED\n    state \"BYPASS_DETECTED\" as BYPASS_DETECTED\n    INIT --> ACTIVE : RUNTIME_READY\n    INIT --> BYPASS_DETECTED : SETUP_REQUIRED\n    ACTIVE --> ACTIVE__FRAME : ROUTE_CHANGED\n    ACTIVE --> ACTIVE__FRAME : SITUATION_CHANGED\n    ACTIVE --> CANCELLED : CANCEL\n    ACTIVE__FRAME --> ACTIVE__DEVELOP : DEVELOP_SELECTED\n    ACTIVE__FRAME --> ACTIVE__CHALLENGE : CHALLENGE_SELECTED\n    ACTIVE__FRAME --> ACTIVE__ADVISE : ADVISE_SELECTED\n    ACTIVE__DEVELOP --> ACTIVE__DEVELOP__PROBLEM : REVISE_PROBLEM\n    ACTIVE__DEVELOP__PROBLEM --> ACTIVE__DEVELOP__STORY : PROBLEM_FRAMED\n    ACTIVE__DEVELOP__STORY --> ACTIVE__DEVELOP__EXPERIENCE : STORY_READY\n    ACTIVE__DEVELOP__EXPERIENCE --> ACTIVE__DEVELOP__LEARNING : EXPERIENCE_READY\n    ACTIVE__DEVELOP__EXPERIENCE --> ACTIVE__DEVELOP__STORY : REVISE_STORY\n    ACTIVE__DEVELOP__LEARNING --> ACTIVE__DECISION : DEVELOPMENT_READY\n    ACTIVE__CHALLENGE --> ACTIVE__CHALLENGE__INSPECT : REVISE_REVIEW\n    ACTIVE__CHALLENGE__INSPECT --> ACTIVE__CHALLENGE__STRESS_TEST : REVIEW_SCOPED\n    ACTIVE__CHALLENGE__STRESS_TEST --> ACTIVE__CHALLENGE__VERDICT : TESTS_DEFINED\n    ACTIVE__CHALLENGE__VERDICT --> ACTIVE__DECISION : VERDICT_READY\n    ACTIVE__ADVISE --> ACTIVE__ADVISE__DIAGNOSE : REVISE_DIAGNOSIS\n    ACTIVE__ADVISE__DIAGNOSE --> ACTIVE__ADVISE__OPTIONS : DIAGNOSIS_READY\n    ACTIVE__ADVISE__OPTIONS --> ACTIVE__ADVISE__RECOMMEND : OPTIONS_READY\n    ACTIVE__ADVISE__RECOMMEND --> ACTIVE__DECISION : ADVICE_READY\n    ACTIVE__DECISION --> ACTIVE__NEXT_ACTION : DECISION_ACCEPTED\n    ACTIVE__DECISION --> ACTIVE__FRAME : DECISION_REVISED\n    ACTIVE__NEXT_ACTION --> ACTIVE__AWAIT_EVIDENCE : ACTION_PLANNED\n    ACTIVE__NEXT_ACTION --> COMPLETED : HANDOFF_READY\n    ACTIVE__AWAIT_EVIDENCE --> ACTIVE__FRAME : RESULTS_RECEIVED\n    COMPLETED --> [*]\n    CANCELLED --> [*]\n    BYPASS_DETECTED --> [*]",
     "deliverables": [
       ".docs/build-advisor/{{jobId}}/decision.md",
       ".docs/build-advisor/{{jobId}}/snapshot.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 1735,
+      "skillDocBytes": 1903,
       "stateBytes": [
         1070,
         1001,
@@ -1767,7 +1406,7 @@ export const registrySkills = [
   {
     "slug": "ci-cd-automation",
     "name": "CI/CD Automation",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "Automated CI/CD pipeline generator and linter that scaffolds production-ready workflows with caching, matrix builds, and security gates.",
@@ -1928,9 +1567,9 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> DETECT_STACK: CONFIGURE\r\n    INTAKE --> ERROR: ABORT\r\n\r\n    DETECT_STACK --> GENERATE_PIPELINE: DETECTED\r\n    DETECT_STACK --> ERROR: FAIL\r\n\r\n    GENERATE_PIPELINE --> LINT_WORKFLOW: GENERATED\r\n    GENERATE_PIPELINE --> ERROR: FAIL\r\n\r\n    LINT_WORKFLOW --> SECURITY_AUDIT: VALID\r\n    LINT_WORKFLOW --> BLOCKED: SYNTAX_ERROR\r\n    LINT_WORKFLOW --> ERROR: FAIL\r\n\r\n    SECURITY_AUDIT --> GATE: SECURE\r\n    SECURITY_AUDIT --> BLOCKED: VULNERABILITY_FOUND\r\n    SECURITY_AUDIT --> ERROR: FAIL\r\n\r\n    GATE --> SUCCESS: APPROVE\r\n    GATE --> BLOCKED: REJECT\r\n\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> DETECT_STACK: CONFIGURE\n    INTAKE --> ERROR: ABORT\n\n    DETECT_STACK --> GENERATE_PIPELINE: DETECTED\n    DETECT_STACK --> ERROR: FAIL\n\n    GENERATE_PIPELINE --> LINT_WORKFLOW: GENERATED\n    GENERATE_PIPELINE --> ERROR: FAIL\n\n    LINT_WORKFLOW --> SECURITY_AUDIT: VALID\n    LINT_WORKFLOW --> BLOCKED: SYNTAX_ERROR\n    LINT_WORKFLOW --> ERROR: FAIL\n\n    SECURITY_AUDIT --> GATE: SECURE\n    SECURITY_AUDIT --> BLOCKED: VULNERABILITY_FOUND\n    SECURITY_AUDIT --> ERROR: FAIL\n\n    GATE --> SUCCESS: APPROVE\n    GATE --> BLOCKED: REJECT\n\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "instructionBytes": {
-      "skillDocBytes": 1759,
+      "skillDocBytes": 1901,
       "stateBytes": [
         281,
         510,
@@ -1947,7 +1586,7 @@ export const registrySkills = [
   {
     "slug": "docs-architect",
     "name": "Docs Architect",
-    "version": "1.0.1",
+    "version": "1.0.7",
     "schemaVersion": "2.0.0",
     "category": "Metaprogramming & Lifecycle",
     "description": "Documentation architecture workflow that discovers source truth, designs information architecture, authors living documentation, embeds diagrams, validates links, and gates publication.",
@@ -2207,14 +1846,14 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> DISCOVER: INTAKE_READY (valid intake)\r\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\r\n    DISCOVER --> EXTRACT: DISCOVERY_COMPLETE (exit_code == 0)\r\n    DISCOVER --> ERROR: DISCOVERY_FAILED (exit_code != 0)\r\n    EXTRACT --> DESIGN: FACTS_EXTRACTED (facts present)\r\n    EXTRACT --> ERROR: EXTRACTION_FAILED (no facts)\r\n    DESIGN --> AUTHOR: ARCHITECTURE_DESIGNED (decision and outline present)\r\n    DESIGN --> ERROR: DESIGN_FAILED (decision or outline missing)\r\n    AUTHOR --> DIAGRAM: DRAFT_WRITTEN (draft path present)\r\n    AUTHOR --> ERROR: AUTHORING_FAILED (draft path missing)\r\n    DIAGRAM --> VALIDATE: DIAGRAMS_EMBEDDED (diagram inventory present)\r\n    DIAGRAM --> ERROR: DIAGRAM_FAILED (diagram inventory empty)\r\n    VALIDATE --> REVIEW: VALIDATION_PASSED (exit code zero; checks pass, script predicate)\r\n    VALIDATE --> ERROR: VALIDATION_FAILED (exit_code != 0)\r\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\r\n    REVIEW --> AUTHOR: USER_REQUEST_REVISIONS (revisions_requested == true)\r\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> DISCOVER: INTAKE_READY (valid intake)\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\n    DISCOVER --> EXTRACT: DISCOVERY_COMPLETE (exit_code == 0)\n    DISCOVER --> ERROR: DISCOVERY_FAILED (exit_code != 0)\n    EXTRACT --> DESIGN: FACTS_EXTRACTED (facts present)\n    EXTRACT --> ERROR: EXTRACTION_FAILED (no facts)\n    DESIGN --> AUTHOR: ARCHITECTURE_DESIGNED (decision and outline present)\n    DESIGN --> ERROR: DESIGN_FAILED (decision or outline missing)\n    AUTHOR --> DIAGRAM: DRAFT_WRITTEN (draft path present)\n    AUTHOR --> ERROR: AUTHORING_FAILED (draft path missing)\n    DIAGRAM --> VALIDATE: DIAGRAMS_EMBEDDED (diagram inventory present)\n    DIAGRAM --> ERROR: DIAGRAM_FAILED (diagram inventory empty)\n    VALIDATE --> REVIEW: VALIDATION_PASSED (exit code zero; checks pass, script predicate)\n    VALIDATE --> ERROR: VALIDATION_FAILED (exit_code != 0)\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\n    REVIEW --> AUTHOR: USER_REQUEST_REVISIONS (revisions_requested == true)\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/docs-architect/documentation-architecture.md",
       ".docs/docs-architect/diagram-inventory.md",
       ".docs/docs-architect/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2166,
+      "skillDocBytes": 2308,
       "stateBytes": [
         566,
         470,
@@ -2233,7 +1872,7 @@ export const registrySkills = [
   {
     "slug": "experiment-loop",
     "name": "Experiment Loop",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "schemaVersion": "2.1.0",
     "category": "General",
     "description": "Run bounded, evidence-backed improvement experiments with fixed evaluators, repeated baselines, protected confirmation, budgets, and recovery.",
@@ -2572,14 +2211,14 @@ export const registrySkills = [
         }
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n    state \"INIT\" as INIT\r\n    state ACTIVE {\r\n        [*] --> ACTIVE_INTAKE\r\n        state \"ACTIVE.INTAKE\" as ACTIVE_INTAKE\r\n        state \"ACTIVE.CONTRACT\" as ACTIVE_CONTRACT\r\n        state \"ACTIVE.CALIBRATE\" as ACTIVE_CALIBRATE\r\n        state \"ACTIVE.BASELINE\" as ACTIVE_BASELINE\r\n        state ACTIVE_TRIAL {\r\n            [*] --> ACTIVE_TRIAL_DIAGNOSE\r\n            state \"ACTIVE.TRIAL.DIAGNOSE\" as ACTIVE_TRIAL_DIAGNOSE\r\n            state \"ACTIVE.TRIAL.PROPOSE\" as ACTIVE_TRIAL_PROPOSE\r\n            state \"ACTIVE.TRIAL.RUN\" as ACTIVE_TRIAL_RUN\r\n            state \"ACTIVE.TRIAL.ASSESS\" as ACTIVE_TRIAL_ASSESS\r\n        }\r\n        state \"ACTIVE.CONFIRM\" as ACTIVE_CONFIRM\r\n        state \"ACTIVE.FINALIZE\" as ACTIVE_FINALIZE\r\n    }\r\n    state \"PAUSED\" as PAUSED\r\n    state \"COMPLETE\" as COMPLETE\r\n    state \"BLOCKED\" as BLOCKED\r\n    state \"BYPASS_DETECTED\" as BYPASS_DETECTED\r\n    INIT --> ACTIVE : RUNTIME_READY\r\n    INIT --> BYPASS_DETECTED : SETUP_REQUIRED\r\n    ACTIVE --> ACTIVE_FINALIZE : CANCEL\r\n    ACTIVE --> ACTIVE_FINALIZE : DEPENDENCY_FAILED\r\n    ACTIVE --> ACTIVE_CONTRACT : CONTRACT_CHANGED\r\n    ACTIVE --> PAUSED : PAUSE\r\n    ACTIVE_INTAKE --> ACTIVE_CONTRACT : INTAKE_READY\r\n    ACTIVE_CONTRACT --> ACTIVE_CALIBRATE : CONTRACT_APPROVED\r\n    ACTIVE_CALIBRATE --> ACTIVE_BASELINE : CALIBRATION_PASSED\r\n    ACTIVE_BASELINE --> ACTIVE_TRIAL : BASELINE_MEASURED\r\n    ACTIVE_BASELINE --> ACTIVE_FINALIZE : BUDGET_EXHAUSTED\r\n    ACTIVE_TRIAL --> ACTIVE_CONFIRM : SEARCH_FINISHED\r\n    ACTIVE_TRIAL --> ACTIVE_FINALIZE : NO_CANDIDATE\r\n    ACTIVE_TRIAL --> ACTIVE_FINALIZE : BUDGET_EXHAUSTED\r\n    ACTIVE_TRIAL_DIAGNOSE --> ACTIVE_TRIAL_PROPOSE : DIAGNOSIS_READY\r\n    ACTIVE_TRIAL_PROPOSE --> ACTIVE_TRIAL_RUN : PROPOSAL_READY\r\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_MEASURED\r\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_FAILED\r\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_INVALID\r\n    ACTIVE_TRIAL_ASSESS --> ACTIVE_TRIAL_DIAGNOSE : CANDIDATE_ACCEPTED\r\n    ACTIVE_TRIAL_ASSESS --> ACTIVE_TRIAL_DIAGNOSE : CANDIDATE_REJECTED\r\n    ACTIVE_CONFIRM --> ACTIVE_FINALIZE : CONFIRMATION_MEASURED\r\n    ACTIVE_FINALIZE --> COMPLETE : REPORT_READY\r\n    ACTIVE_FINALIZE --> BLOCKED : REPORT_BLOCKED\r\n    PAUSED --> ACTIVE_INTAKE : RESUME_INTAKE\r\n    PAUSED --> ACTIVE_CONTRACT : RESUME_CONTRACT\r\n    PAUSED --> ACTIVE_CALIBRATE : RESUME_CALIBRATION\r\n    PAUSED --> ACTIVE_BASELINE : RESUME_BASELINE\r\n    PAUSED --> ACTIVE_TRIAL : RESUME_SEARCH\r\n    PAUSED --> ACTIVE_FINALIZE : RESUME_FINALIZE\r\n    PAUSED --> ACTIVE_FINALIZE : CANCEL\r\n    PAUSED --> ACTIVE_FINALIZE : DEPENDENCY_FAILED",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    state \"INIT\" as INIT\n    state ACTIVE {\n        [*] --> ACTIVE_INTAKE\n        state \"ACTIVE.INTAKE\" as ACTIVE_INTAKE\n        state \"ACTIVE.CONTRACT\" as ACTIVE_CONTRACT\n        state \"ACTIVE.CALIBRATE\" as ACTIVE_CALIBRATE\n        state \"ACTIVE.BASELINE\" as ACTIVE_BASELINE\n        state ACTIVE_TRIAL {\n            [*] --> ACTIVE_TRIAL_DIAGNOSE\n            state \"ACTIVE.TRIAL.DIAGNOSE\" as ACTIVE_TRIAL_DIAGNOSE\n            state \"ACTIVE.TRIAL.PROPOSE\" as ACTIVE_TRIAL_PROPOSE\n            state \"ACTIVE.TRIAL.RUN\" as ACTIVE_TRIAL_RUN\n            state \"ACTIVE.TRIAL.ASSESS\" as ACTIVE_TRIAL_ASSESS\n        }\n        state \"ACTIVE.CONFIRM\" as ACTIVE_CONFIRM\n        state \"ACTIVE.FINALIZE\" as ACTIVE_FINALIZE\n    }\n    state \"PAUSED\" as PAUSED\n    state \"COMPLETE\" as COMPLETE\n    state \"BLOCKED\" as BLOCKED\n    state \"BYPASS_DETECTED\" as BYPASS_DETECTED\n    INIT --> ACTIVE : RUNTIME_READY\n    INIT --> BYPASS_DETECTED : SETUP_REQUIRED\n    ACTIVE --> ACTIVE_FINALIZE : CANCEL\n    ACTIVE --> ACTIVE_FINALIZE : DEPENDENCY_FAILED\n    ACTIVE --> ACTIVE_CONTRACT : CONTRACT_CHANGED\n    ACTIVE --> PAUSED : PAUSE\n    ACTIVE_INTAKE --> ACTIVE_CONTRACT : INTAKE_READY\n    ACTIVE_CONTRACT --> ACTIVE_CALIBRATE : CONTRACT_APPROVED\n    ACTIVE_CALIBRATE --> ACTIVE_BASELINE : CALIBRATION_PASSED\n    ACTIVE_BASELINE --> ACTIVE_TRIAL : BASELINE_MEASURED\n    ACTIVE_BASELINE --> ACTIVE_FINALIZE : BUDGET_EXHAUSTED\n    ACTIVE_TRIAL --> ACTIVE_CONFIRM : SEARCH_FINISHED\n    ACTIVE_TRIAL --> ACTIVE_FINALIZE : NO_CANDIDATE\n    ACTIVE_TRIAL --> ACTIVE_FINALIZE : BUDGET_EXHAUSTED\n    ACTIVE_TRIAL_DIAGNOSE --> ACTIVE_TRIAL_PROPOSE : DIAGNOSIS_READY\n    ACTIVE_TRIAL_PROPOSE --> ACTIVE_TRIAL_RUN : PROPOSAL_READY\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_MEASURED\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_FAILED\n    ACTIVE_TRIAL_RUN --> ACTIVE_TRIAL_ASSESS : TRIAL_INVALID\n    ACTIVE_TRIAL_ASSESS --> ACTIVE_TRIAL_DIAGNOSE : CANDIDATE_ACCEPTED\n    ACTIVE_TRIAL_ASSESS --> ACTIVE_TRIAL_DIAGNOSE : CANDIDATE_REJECTED\n    ACTIVE_CONFIRM --> ACTIVE_FINALIZE : CONFIRMATION_MEASURED\n    ACTIVE_FINALIZE --> COMPLETE : REPORT_READY\n    ACTIVE_FINALIZE --> BLOCKED : REPORT_BLOCKED\n    PAUSED --> ACTIVE_INTAKE : RESUME_INTAKE\n    PAUSED --> ACTIVE_CONTRACT : RESUME_CONTRACT\n    PAUSED --> ACTIVE_CALIBRATE : RESUME_CALIBRATION\n    PAUSED --> ACTIVE_BASELINE : RESUME_BASELINE\n    PAUSED --> ACTIVE_TRIAL : RESUME_SEARCH\n    PAUSED --> ACTIVE_FINALIZE : RESUME_FINALIZE\n    PAUSED --> ACTIVE_FINALIZE : CANCEL\n    PAUSED --> ACTIVE_FINALIZE : DEPENDENCY_FAILED",
     "deliverables": [
       ".docs/experiment-loop/{{jobId}}/snapshot.md",
       ".docs/experiment-loop/{{jobId}}/inventory.json",
       ".docs/experiment-loop/{{jobId}}/report.md"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2199,
+      "skillDocBytes": 2367,
       "stateBytes": [
         680,
         675,
@@ -2602,9 +2241,720 @@ export const registrySkills = [
     }
   },
   {
+    "slug": "jsm-workflow",
+    "name": "JSM Workflow",
+    "version": "1.5.4",
+    "schemaVersion": "2.1.0",
+    "category": "Metaprogramming & Lifecycle",
+    "description": "Reactive SDLC coordinator taking software changes from intake to final context sync, implementing the JS Mastery Engineering Workflow (https://jsmastery.com/skills).",
+    "tags": [
+      "jsm-workflow",
+      "jsm",
+      "workflow"
+    ],
+    "strictExecution": true,
+    "featured": false,
+    "initialState": "INIT",
+    "contextKeys": [],
+    "defaultContext": {
+      "artifact_base": ".docs/jsm-workflow"
+    },
+    "tools": [],
+    "registryRepo": "Reactive-Skills/skills",
+    "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill jsm-workflow",
+    "installCmd": "npx -y @reactive-skills/axi invoke jsm-workflow",
+    "author": "Reactive Skills Core Team",
+    "stateCount": 20,
+    "states": [
+      {
+        "name": "INIT",
+        "description": "Verify reactive runtime before any lifecycle work.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "RUNTIME_READY",
+            "target": "ACTIVE"
+          },
+          {
+            "signal": "SETUP_REQUIRED",
+            "target": "ERROR"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE",
+        "description": "Owns every nonterminal SDLC phase and handles lifecycle-wide decision reopening.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "DECISION_REOPENED",
+            "target": "ACTIVE.ARCHITECT"
+          },
+          {
+            "signal": "DOD_CHANGE_REQUESTED",
+            "target": "ACTIVE.DOD_AMENDMENT"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.INTAKE",
+        "description": "Capture the work request, repo state, and completion target.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "WORK_REQUEST_READY",
+            "target": "ACTIVE.SCOPE"
+          },
+          {
+            "signal": "BUG_FIX_REQUESTED",
+            "target": "ACTIVE.DOD_APPROVAL"
+          },
+          {
+            "signal": "AUDIT_REQUESTED",
+            "target": "ACTIVE.AUDIT"
+          },
+          {
+            "signal": "DIRECT_BUILD_REQUESTED",
+            "target": "ACTIVE.DOD_APPROVAL"
+          },
+          {
+            "signal": "INTAKE_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SCOPE",
+        "description": "Convert the request into ordered work with acceptance seeds.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SCOPE_READY",
+            "target": "ACTIVE.ARCHITECT"
+          },
+          {
+            "signal": "SCOPE_ONLY",
+            "target": "ACTIVE.DOD_APPROVAL"
+          },
+          {
+            "signal": "SCOPE_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ARCHITECT",
+        "description": "Settle load bearing design decisions before implementation.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SPEC_READY",
+            "target": "ACTIVE.AUDIT"
+          },
+          {
+            "signal": "DOD_AMENDMENT_REQUIRED",
+            "target": "ACTIVE.DOD_AMENDMENT"
+          },
+          {
+            "signal": "DECISION_DEFERRED",
+            "target": "BLOCKED"
+          },
+          {
+            "signal": "DESIGN_FLAW_CONFIRMED",
+            "target": "ACTIVE.SCOPE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.AUDIT",
+        "description": "Ensure durable project context exists and matches the work area.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CONTEXT_READY",
+            "target": "ACTIVE.DOD_APPROVAL"
+          },
+          {
+            "signal": "CONTEXT_REFRESHED",
+            "target": "ACTIVE.DEVELOP"
+          },
+          {
+            "signal": "AUDIT_TO_SCOPE",
+            "target": "ACTIVE.SCOPE"
+          },
+          {
+            "signal": "CONTEXT_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DOD_APPROVAL",
+        "description": "Present the complete outcome contract and collect one approval before implementation.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "USER_APPROVED",
+            "target": "ACTIVE.DEVELOP"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.DOD_APPROVAL"
+          },
+          {
+            "signal": "USER_REJECTED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DOD_AMENDMENT",
+        "description": "Approve a focused DoD diff after an accepted outcome or load-bearing decision changes.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "USER_APPROVED",
+            "target": "ACTIVE.AUDIT"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.DOD_AMENDMENT"
+          },
+          {
+            "signal": "USER_REJECTED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DOD_AUDIT",
+        "description": "Check every approved criterion, capture evidence, and route failures for repair.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "DOD_CHECK_SUBMITTED",
+            "target": "ACTIVE.DOD_AUDIT",
+            "judgment": {
+              "type": "predicate",
+              "criterion": "Does the delivered output satisfy the single approved assertion in `event.contextUpdates.dod_record.active_check.question`, based only on that check's `expected_result` and `evidence`? Answer no when this signal carries no active check.",
+              "fallbackTarget": "ACTIVE.DEVELOP"
+            }
+          },
+          {
+            "signal": "DOD_AUDIT_PASSED",
+            "target": "COMPLETE",
+            "guard": "(record => Boolean(record) && Array.isArray(record.criteria) && record.criteria.length > 0 && record.criteria.every(item => item && item.status === 'passed' && typeof item.evidence === 'string' && item.evidence.trim().length > 0))((payload.contextUpdates && payload.contextUpdates.dod_record) || context.dod_record)"
+          },
+          {
+            "signal": "DOD_AUDIT_REPAIR_REQUIRED",
+            "target": "ACTIVE.DEVELOP"
+          },
+          {
+            "signal": "DOD_AUDIT_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DEVELOP",
+        "description": "Implement the scoped and designed change.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "DEBUG_NEEDED",
+            "target": "ACTIVE.DEBUG"
+          },
+          {
+            "signal": "BUILD_SKIPPED",
+            "target": "ACTIVE.DOD_AUDIT"
+          },
+          {
+            "signal": "BUILD_READY",
+            "target": "ACTIVE.VERIFY"
+          },
+          {
+            "signal": "DECISION_NEEDED",
+            "target": "ACTIVE.ARCHITECT"
+          },
+          {
+            "signal": "BUILD_FAILED",
+            "target": "ACTIVE.DEBUG"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.VERIFY",
+        "description": "Prove behavior in the real product or service.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "VERIFY_PASSED",
+            "target": "ACTIVE.TEST"
+          },
+          {
+            "signal": "VERIFY_FAILED",
+            "target": "ACTIVE.DEBUG"
+          },
+          {
+            "signal": "VERIFY_DEFERRED",
+            "target": "ACTIVE.TEST"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.TEST",
+        "description": "Write or update tests for durable behavior.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "TEST_PASSED",
+            "target": "ACTIVE.REVIEW"
+          },
+          {
+            "signal": "TEST_FAILED",
+            "target": "ACTIVE.DEBUG"
+          },
+          {
+            "signal": "TEST_DEFERRED",
+            "target": "ACTIVE.REVIEW"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DEBUG",
+        "description": "Reproduce failures, prove the root cause, apply the smallest fix, and verify it.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "BUG_FIXED",
+            "target": "ACTIVE.VERIFY",
+            "guard": "((prev, next) => Boolean(next) && typeof next.failure_id === 'string' && next.failure_id.trim().length > 0 && typeof next.failure_evidence === 'string' && next.failure_evidence.trim().length > 0 && next.attempt === (prev && prev.failure_id === next.failure_id ? Number(prev.attempt) || 0 : 0) + 1 && next.attempt <= 3)(context.debug_record, payload.contextUpdates && payload.contextUpdates.debug_record)"
+          },
+          {
+            "signal": "DESIGN_FLAW",
+            "target": "ACTIVE.ARCHITECT"
+          },
+          {
+            "signal": "DEBUG_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.REVIEW",
+        "description": "Review the diff for defects, risks, and missed requirements.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "REVIEW_PASSED",
+            "target": "ACTIVE.DOCUMENT",
+            "guard": "(reviewer => Boolean(reviewer) && reviewer.isolation === 'fresh_context' && typeof reviewer.agent === 'string' && reviewer.agent.trim().length > 0)(((payload.contextUpdates && payload.contextUpdates.review_record) || {}).reviewer)"
+          },
+          {
+            "signal": "REVIEW_FINDINGS",
+            "target": "ACTIVE.DEVELOP"
+          },
+          {
+            "signal": "REVIEW_DEFERRED",
+            "target": "ACTIVE.DOCUMENT"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.DOCUMENT",
+        "description": "Write human facing change prose from evidence.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "DOCUMENTED",
+            "target": "ACTIVE.SYNC"
+          },
+          {
+            "signal": "DOCUMENT_DEFERRED",
+            "target": "ACTIVE.SYNC"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SYNC",
+        "description": "Reconcile durable context, scope status, and decision status from repo evidence.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SYNCED",
+            "target": "ACTIVE.DOD_AUDIT"
+          },
+          {
+            "signal": "SYNC_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "COMPLETE",
+        "description": "Report success after every approved DoD criterion passes with evidence.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "BLOCKED",
+        "description": "Report blocked or stopped work and its unmet DoD item or missing decision.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "ERROR",
+        "description": "Runtime setup failed or execution became unsafe.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "BYPASS_DETECTED",
+        "description": "Bypass detected because execution moved outside the signal contract.",
+        "tools": [],
+        "transitions": []
+      }
+    ],
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    INIT --> ACTIVE : RUNTIME_READY\n    INIT --> ERROR : SETUP_REQUIRED\n\n    state ACTIVE {\n        [*] --> INTAKE\n        INTAKE --> SCOPE : WORK_REQUEST_READY [run_id set]\n        INTAKE --> DOD_APPROVAL : BUG_FIX_REQUESTED [run_id set]\n        INTAKE --> AUDIT : AUDIT_REQUESTED [run_id set]\n        INTAKE --> DOD_APPROVAL : DIRECT_BUILD_REQUESTED [run_id set]\n        INTAKE --> BLOCKED : INTAKE_BLOCKED [run_id set]\n        SCOPE --> ARCHITECT : SCOPE_READY\n        SCOPE --> DOD_APPROVAL : SCOPE_ONLY\n        SCOPE --> BLOCKED : SCOPE_BLOCKED\n        ARCHITECT --> AUDIT : SPEC_READY\n        ARCHITECT --> DOD_AMENDMENT : DOD_AMENDMENT_REQUIRED\n        ARCHITECT --> BLOCKED : DECISION_DEFERRED\n        ARCHITECT --> SCOPE : DESIGN_FLAW_CONFIRMED\n        AUDIT --> DOD_APPROVAL : CONTEXT_READY\n        AUDIT --> DEVELOP : CONTEXT_REFRESHED\n        AUDIT --> SCOPE : AUDIT_TO_SCOPE\n        AUDIT --> BLOCKED : CONTEXT_BLOCKED\n        DOD_APPROVAL --> DEVELOP : USER_APPROVED [DoD structurally complete]\n        DOD_APPROVAL --> DOD_APPROVAL : USER_REVISION_REQUESTED\n        DOD_APPROVAL --> BLOCKED : USER_REJECTED\n        DOD_AMENDMENT --> AUDIT : USER_APPROVED [DoD structurally complete]\n        DOD_AMENDMENT --> DOD_AMENDMENT : USER_REVISION_REQUESTED\n        DOD_AMENDMENT --> BLOCKED : USER_REJECTED\n        DOD_AUDIT --> DOD_AUDIT : DOD_CHECK_SUBMITTED [Jev probability >= 0.85]\n        DOD_AUDIT --> DEVELOP : DOD_CHECK_SUBMITTED [Jev probability < 0.85]\n        DOD_AUDIT --> COMPLETE : DOD_AUDIT_PASSED [all criteria passed with evidence]\n        DOD_AUDIT --> DEVELOP : DOD_AUDIT_REPAIR_REQUIRED\n        DOD_AUDIT --> BLOCKED : DOD_AUDIT_BLOCKED\n        DEVELOP --> DEBUG : DEBUG_NEEDED\n        DEVELOP --> DOD_AUDIT : BUILD_SKIPPED\n        DEVELOP --> VERIFY : BUILD_READY\n        DEVELOP --> ARCHITECT : DECISION_NEEDED\n        DEVELOP --> DEBUG : BUILD_FAILED\n        VERIFY --> TEST : VERIFY_PASSED\n        VERIFY --> DEBUG : VERIFY_FAILED\n        VERIFY --> TEST : VERIFY_DEFERRED\n        TEST --> REVIEW : TEST_PASSED\n        TEST --> DEBUG : TEST_FAILED\n        TEST --> REVIEW : TEST_DEFERRED\n        DEBUG --> VERIFY : BUG_FIXED [evidence, attempt = prior + 1, <= 3]\n        DEBUG --> ARCHITECT : DESIGN_FLAW\n        DEBUG --> BLOCKED : DEBUG_BLOCKED\n        REVIEW --> DOCUMENT : REVIEW_PASSED [fresh-context reviewer recorded]\n        REVIEW --> DEVELOP : REVIEW_FINDINGS\n        REVIEW --> DOCUMENT : REVIEW_DEFERRED\n        DOCUMENT --> SYNC : DOCUMENTED\n        DOCUMENT --> SYNC : DOCUMENT_DEFERRED\n        SYNC --> DOD_AUDIT : SYNCED\n        SYNC --> BLOCKED : SYNC_BLOCKED\n    }\n\n    ACTIVE --> ARCHITECT : DECISION_REOPENED [run_id set]\n    ACTIVE --> DOD_AMENDMENT : DOD_CHANGE_REQUESTED [run_id set]\n    COMPLETE --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]\n    state BYPASS_DETECTED",
+    "deliverables": [
+      "{{context.artifact_base}}/{{context.run_id}}/intake.md",
+      "{{context.artifact_base}}/{{context.run_id}}/lifecycle.md",
+      "{{context.artifact_base}}/{{context.run_id}}/adr.md",
+      "{{context.artifact_base}}/{{context.run_id}}/verification.md",
+      "{{context.artifact_base}}/{{context.run_id}}/review.md",
+      "{{context.artifact_base}}/{{context.run_id}}/handoff.md",
+      "{{context.artifact_base}}/{{context.run_id}}/dod.md"
+    ],
+    "instructionBytes": {
+      "skillDocBytes": 6779,
+      "stateBytes": [
+        1383,
+        1301,
+        770,
+        714,
+        1011,
+        1936,
+        1430,
+        1210,
+        1426,
+        1886,
+        2216,
+        581,
+        750,
+        1428,
+        1758,
+        1043,
+        1252,
+        1278,
+        1340
+      ]
+    }
+  },
+  {
+    "slug": "llm-eval-design",
+    "name": "Llm Eval Design",
+    "version": "1.1.0",
+    "schemaVersion": "2.1.0",
+    "category": "General",
+    "description": "Define measurable success criteria for an LLM application and design the evaluations that test them. Produces an approved plan covering criteria, eval methods, graders, and test-case coverage. Optionally generates an eval harness and runs it, each behind its own human approval gate.",
+    "tags": [
+      "llm-eval-design",
+      "llm",
+      "eval",
+      "design"
+    ],
+    "strictExecution": true,
+    "featured": false,
+    "initialState": "INIT",
+    "contextKeys": [],
+    "defaultContext": {
+      "selected_runtime": null,
+      "intake": null,
+      "criteria": null,
+      "eval_design": null,
+      "grading": null,
+      "plan_approval": null,
+      "harness": null,
+      "run_approval": null,
+      "calibration": null,
+      "results": null,
+      "stop": null,
+      "report": null
+    },
+    "tools": [],
+    "registryRepo": "Reactive-Skills/skills",
+    "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill llm-eval-design",
+    "installCmd": "npx -y @reactive-skills/axi invoke llm-eval-design",
+    "author": "Reactive Skills Core Team",
+    "stateCount": 16,
+    "states": [
+      {
+        "name": "INIT",
+        "description": "Operational state INIT",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "RUNTIME_READY",
+            "target": "ACTIVE"
+          },
+          {
+            "signal": "SETUP_REQUIRED",
+            "target": "BYPASS_DETECTED"
+          }
+        ],
+        "model": {
+          "tier": "fast"
+        }
+      },
+      {
+        "name": "ACTIVE",
+        "description": "Operational state ACTIVE",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CANCEL",
+            "target": "ACTIVE.FINALIZE"
+          },
+          {
+            "signal": "DEPENDENCY_FAILED",
+            "target": "ACTIVE.FINALIZE"
+          }
+        ],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "ACTIVE.INTAKE",
+        "description": "Operational state ACTIVE.INTAKE",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "INTAKE_READY",
+            "target": "ACTIVE.CRITERIA"
+          }
+        ],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "ACTIVE.CRITERIA",
+        "description": "Operational state ACTIVE.CRITERIA",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CRITERIA_READY",
+            "target": "ACTIVE.EVAL_DESIGN"
+          }
+        ],
+        "model": {
+          "tier": "reasoning"
+        }
+      },
+      {
+        "name": "ACTIVE.EVAL_DESIGN",
+        "description": "Operational state ACTIVE.EVAL_DESIGN",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "EVAL_DESIGN_READY",
+            "target": "ACTIVE.GRADING"
+          }
+        ],
+        "model": {
+          "tier": "reasoning"
+        }
+      },
+      {
+        "name": "ACTIVE.GRADING",
+        "description": "Operational state ACTIVE.GRADING",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "GRADING_READY",
+            "target": "ACTIVE.APPROVE_PLAN"
+          }
+        ],
+        "model": {
+          "tier": "reasoning"
+        }
+      },
+      {
+        "name": "ACTIVE.APPROVE_PLAN",
+        "description": "Operational state ACTIVE.APPROVE_PLAN",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "PLAN_APPROVED_FINAL",
+            "target": "ACTIVE.FINALIZE"
+          },
+          {
+            "signal": "PLAN_APPROVED_BUILD",
+            "target": "ACTIVE.HARNESS"
+          },
+          {
+            "signal": "REVISE_PLAN",
+            "target": "ACTIVE.CRITERIA"
+          }
+        ],
+        "model": {
+          "tier": "decision"
+        }
+      },
+      {
+        "name": "ACTIVE.HARNESS",
+        "description": "Operational state ACTIVE.HARNESS",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "HARNESS_READY",
+            "target": "ACTIVE.APPROVE_RUN"
+          }
+        ],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "ACTIVE.APPROVE_RUN",
+        "description": "Operational state ACTIVE.APPROVE_RUN",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "RUN_APPROVED",
+            "target": "ACTIVE.RUN"
+          },
+          {
+            "signal": "RUN_DECLINED",
+            "target": "ACTIVE.FINALIZE"
+          }
+        ],
+        "model": {
+          "tier": "decision"
+        }
+      },
+      {
+        "name": "ACTIVE.RUN",
+        "description": "Operational state ACTIVE.RUN",
+        "tools": [],
+        "transitions": [],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "ACTIVE.RUN.CALIBRATE",
+        "description": "Operational state ACTIVE.RUN.CALIBRATE",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CALIBRATION_PASSED",
+            "target": "ACTIVE.RUN.SCORE"
+          },
+          {
+            "signal": "CALIBRATION_FAILED",
+            "target": "ACTIVE.GRADING"
+          }
+        ],
+        "model": {
+          "tier": "reasoning"
+        }
+      },
+      {
+        "name": "ACTIVE.RUN.SCORE",
+        "description": "Operational state ACTIVE.RUN.SCORE",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SCORING_COMPLETE",
+            "target": "ACTIVE.FINALIZE"
+          }
+        ],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "ACTIVE.FINALIZE",
+        "description": "Operational state ACTIVE.FINALIZE",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "REPORT_READY",
+            "target": "COMPLETE"
+          },
+          {
+            "signal": "REPORT_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ],
+        "model": {
+          "tier": "balanced"
+        }
+      },
+      {
+        "name": "COMPLETE",
+        "description": "Operational state COMPLETE",
+        "tools": [],
+        "transitions": [],
+        "model": {
+          "tier": "fast"
+        }
+      },
+      {
+        "name": "BLOCKED",
+        "description": "Operational state BLOCKED",
+        "tools": [],
+        "transitions": [],
+        "model": {
+          "tier": "fast"
+        }
+      },
+      {
+        "name": "BYPASS_DETECTED",
+        "description": "Operational state BYPASS_DETECTED",
+        "tools": [],
+        "transitions": [],
+        "model": {
+          "tier": "fast"
+        }
+      }
+    ],
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    state \"INIT\" as INIT\n    state ACTIVE {\n        [*] --> ACTIVE_INTAKE\n        state \"ACTIVE.INTAKE\" as ACTIVE_INTAKE\n        state \"ACTIVE.CRITERIA\" as ACTIVE_CRITERIA\n        state \"ACTIVE.EVAL_DESIGN\" as ACTIVE_EVAL_DESIGN\n        state \"ACTIVE.GRADING\" as ACTIVE_GRADING\n        state \"ACTIVE.APPROVE_PLAN\" as ACTIVE_APPROVE_PLAN\n        state \"ACTIVE.HARNESS\" as ACTIVE_HARNESS\n        state \"ACTIVE.APPROVE_RUN\" as ACTIVE_APPROVE_RUN\n        state ACTIVE_RUN {\n            [*] --> ACTIVE_RUN_CALIBRATE\n            state \"ACTIVE.RUN.CALIBRATE\" as ACTIVE_RUN_CALIBRATE\n            state \"ACTIVE.RUN.SCORE\" as ACTIVE_RUN_SCORE\n        }\n        state \"ACTIVE.FINALIZE\" as ACTIVE_FINALIZE\n    }\n    state \"COMPLETE\" as COMPLETE\n    state \"BLOCKED\" as BLOCKED\n    state \"BYPASS_DETECTED\" as BYPASS_DETECTED\n    INIT --> ACTIVE : RUNTIME_READY\n    INIT --> BYPASS_DETECTED : SETUP_REQUIRED\n    ACTIVE --> ACTIVE_FINALIZE : CANCEL\n    ACTIVE --> ACTIVE_FINALIZE : DEPENDENCY_FAILED\n    ACTIVE_INTAKE --> ACTIVE_CRITERIA : INTAKE_READY\n    ACTIVE_CRITERIA --> ACTIVE_EVAL_DESIGN : CRITERIA_READY\n    ACTIVE_EVAL_DESIGN --> ACTIVE_GRADING : EVAL_DESIGN_READY\n    ACTIVE_GRADING --> ACTIVE_APPROVE_PLAN : GRADING_READY\n    ACTIVE_APPROVE_PLAN --> ACTIVE_FINALIZE : PLAN_APPROVED_FINAL\n    ACTIVE_APPROVE_PLAN --> ACTIVE_HARNESS : PLAN_APPROVED_BUILD\n    ACTIVE_APPROVE_PLAN --> ACTIVE_CRITERIA : REVISE_PLAN\n    ACTIVE_HARNESS --> ACTIVE_APPROVE_RUN : HARNESS_READY\n    ACTIVE_APPROVE_RUN --> ACTIVE_RUN : RUN_APPROVED\n    ACTIVE_APPROVE_RUN --> ACTIVE_FINALIZE : RUN_DECLINED\n    ACTIVE_RUN_CALIBRATE --> ACTIVE_RUN_SCORE : CALIBRATION_PASSED\n    ACTIVE_RUN_CALIBRATE --> ACTIVE_GRADING : CALIBRATION_FAILED\n    ACTIVE_RUN_SCORE --> ACTIVE_FINALIZE : SCORING_COMPLETE\n    ACTIVE_FINALIZE --> COMPLETE : REPORT_READY\n    ACTIVE_FINALIZE --> BLOCKED : REPORT_BLOCKED",
+    "deliverables": [
+      ".docs/llm-eval-design/snapshot.md",
+      ".docs/llm-eval-design/inventory.json",
+      ".docs/llm-eval-design/plan.md",
+      ".docs/llm-eval-design/plan.json",
+      ".docs/llm-eval-design/report.md"
+    ],
+    "instructionBytes": {
+      "skillDocBytes": 2578,
+      "stateBytes": [
+        1507,
+        1468,
+        1540,
+        1989,
+        955,
+        2157,
+        1805,
+        1041,
+        1124,
+        1738,
+        478,
+        1085,
+        319,
+        301,
+        437,
+        548
+      ]
+    }
+  },
+  {
     "slug": "mutation-tester",
     "name": "Mutation Tester",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.2.0",
     "category": "Testing & Quality",
     "description": "Technology-agnostic mutation testing reactive skill powered by high-performance Go CLI engine.",
@@ -2795,20 +3145,20 @@ export const registrySkills = [
         ]
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> READY\r\n\r\n    READY --> INSPECTING: START\r\n    INSPECTING --> BASELINING: CONFIGURED\r\n    INSPECTING --> ERROR: INSPECTION_FAILED\r\n\r\n    BASELINING --> MUTATING: BASELINE_PASSED (exit_code == 0)\r\n    BASELINING --> ERROR: BASELINE_FAILED (exit_code != 0)\r\n\r\n    MUTATING --> EXECUTING: MUTANTS_GENERATED\r\n    MUTATING --> ERROR: MUTATION_FAILED\r\n\r\n    EXECUTING --> PROJECTING: EXECUTION_COMPLETED\r\n    EXECUTING --> ERROR: EXECUTION_FAILED\r\n\r\n    PROJECTING --> REPORTING: PROJECTIONS_WRITTEN\r\n\r\n    REPORTING --> SUCCESS: USER_ACCEPTED\r\n    REPORTING --> BASELINING: USER_REMEDIATE\r\n\r\n    SUCCESS --> READY: RESET\r\n    ERROR --> READY: RETRY",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> READY\n\n    READY --> INSPECTING: START\n    INSPECTING --> BASELINING: CONFIGURED\n    INSPECTING --> ERROR: INSPECTION_FAILED\n\n    BASELINING --> MUTATING: BASELINE_PASSED (exit_code == 0)\n    BASELINING --> ERROR: BASELINE_FAILED (exit_code != 0)\n\n    MUTATING --> EXECUTING: MUTANTS_GENERATED\n    MUTATING --> ERROR: MUTATION_FAILED\n\n    EXECUTING --> PROJECTING: EXECUTION_COMPLETED\n    EXECUTING --> ERROR: EXECUTION_FAILED\n\n    PROJECTING --> REPORTING: PROJECTIONS_WRITTEN\n\n    REPORTING --> SUCCESS: USER_ACCEPTED\n    REPORTING --> BASELINING: USER_REMEDIATE\n\n    SUCCESS --> READY: RESET\n    ERROR --> READY: RETRY",
     "deliverables": [
       ".docs/mutation-scorecard.md",
       ".docs/mutation-report.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2535,
+      "skillDocBytes": 2677,
       "stateBytes": [
         693,
         382,
-        1052,
+        1426,
         864,
-        939,
-        715,
+        1146,
+        678,
         716,
         684,
         312
@@ -2818,7 +3168,7 @@ export const registrySkills = [
   {
     "slug": "onboarding-map",
     "name": "Onboarding Map",
-    "version": "1.0.3",
+    "version": "1.0.7",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "Codebase onboarding workflow: intake role and scope, scan architecture and ownership, map modules and dependencies, design a personalized learning path, review with stakeholders, and approve completion.",
@@ -2949,17 +3299,17 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> SCAN: INGESTED\r\n    SCAN --> MAP: SCANNED\r\n    MAP --> PATH: MAPPED\r\n    PATH --> REVIEW: DESIGNED\r\n    REVIEW --> SUCCESS: APPROVED\r\n    REVIEW --> PATH: REJECTED\r\n    REVIEW --> BLOCKED: BLOCKED\r\n    SCAN --> ERROR: SCAN_FAILED\r\n    MAP --> ERROR: MAP_FAILED\r\n    PATH --> ERROR: PATH_FAILED\r\n    REVIEW --> ERROR: REVIEW_FAILED\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> SCAN: INGESTED\n    SCAN --> MAP: SCANNED\n    MAP --> PATH: MAPPED\n    PATH --> REVIEW: DESIGNED\n    REVIEW --> SUCCESS: APPROVED\n    REVIEW --> PATH: REJECTED\n    REVIEW --> BLOCKED: BLOCKED\n    SCAN --> ERROR: SCAN_FAILED\n    MAP --> ERROR: MAP_FAILED\n    PATH --> ERROR: PATH_FAILED\n    REVIEW --> ERROR: REVIEW_FAILED\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "instructionBytes": {
-      "skillDocBytes": 2726,
+      "skillDocBytes": 2904,
       "stateBytes": [
-        439,
+        415,
         491,
         570,
         542,
         668,
-        454,
-        631,
+        491,
+        766,
         290
       ]
     }
@@ -2967,7 +3317,7 @@ export const registrySkills = [
   {
     "slug": "pep8-review",
     "name": "PEP 8 Review",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.1.0",
     "category": "General",
     "description": "Reactive Python style review using PEP 8, project-specific style rules, and relevant companion conventions for docstrings and type annotations.",
@@ -3112,13 +3462,13 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n    INIT --> INTAKE: RUNTIME_READY\r\n    INIT --> ERROR: SETUP_REQUIRED\r\n    INIT --> BYPASS_DETECTED: BYPASS_DETECTED\r\n    INTAKE --> DISCOVER_RULES: INPUT_READY (input and scope recorded)\r\n    INTAKE --> BYPASS_DETECTED: BYPASS_DETECTED\r\n    DISCOVER_RULES --> REVIEW: RULES_READY (rules and sources recorded)\r\n    DISCOVER_RULES --> BYPASS_DETECTED: BYPASS_DETECTED\r\n    REVIEW --> REPORT: REVIEW_COMPLETE (findings, count, and outcome agree)\r\n    REVIEW --> BYPASS_DETECTED: BYPASS_DETECTED\r\n    REPORT --> [*]\r\n    BYPASS_DETECTED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    INIT --> INTAKE: RUNTIME_READY\n    INIT --> ERROR: SETUP_REQUIRED\n    INIT --> BYPASS_DETECTED: BYPASS_DETECTED\n    INTAKE --> DISCOVER_RULES: INPUT_READY (input and scope recorded)\n    INTAKE --> BYPASS_DETECTED: BYPASS_DETECTED\n    DISCOVER_RULES --> REVIEW: RULES_READY (rules and sources recorded)\n    DISCOVER_RULES --> BYPASS_DETECTED: BYPASS_DETECTED\n    REVIEW --> REPORT: REVIEW_COMPLETE (findings, count, and outcome agree)\n    REVIEW --> BYPASS_DETECTED: BYPASS_DETECTED\n    REPORT --> [*]\n    BYPASS_DETECTED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/pep8-review/latest-review.md",
       ".docs/pep8-review/latest-inventory.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 1411,
+      "skillDocBytes": 1589,
       "stateBytes": [
         799,
         1003,
@@ -3133,7 +3483,7 @@ export const registrySkills = [
   {
     "slug": "pr-triage",
     "name": "PR Triage",
-    "version": "1.0.1",
+    "version": "1.0.5",
     "schemaVersion": "2.0.0",
     "category": "Testing & Quality",
     "description": "Pull request triage workflow that collects PR metadata, classifies risk and ownership, assesses readiness, routes work, and pauses at a human disposition gate.",
@@ -3354,13 +3704,13 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> COLLECT: INTAKE_READY (valid intake)\r\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\r\n    COLLECT --> CLASSIFY: COLLECTION_COMPLETE (items present)\r\n    COLLECT --> ERROR: COLLECTION_FAILED (no items)\r\n    CLASSIFY --> ASSESS: CLASSIFICATION_COMPLETE (complete classifications, script predicate)\r\n    CLASSIFY --> ERROR: CLASSIFICATION_FAILED (no classifications)\r\n    ASSESS --> ROUTE: ASSESSMENT_COMPLETE (complete assessments, script predicate)\r\n    ASSESS --> ERROR: ASSESSMENT_FAILED (no assessments)\r\n    ROUTE --> REVIEW: ROUTING_COMPLETE (complete routing plan, script predicate)\r\n    ROUTE --> ERROR: ROUTING_FAILED (no routing plan)\r\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\r\n    REVIEW --> ASSESS: USER_REQUEST_REWORK (rework_requested == true)\r\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> COLLECT: INTAKE_READY (valid intake)\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\n    COLLECT --> CLASSIFY: COLLECTION_COMPLETE (items present)\n    COLLECT --> ERROR: COLLECTION_FAILED (no items)\n    CLASSIFY --> ASSESS: CLASSIFICATION_COMPLETE (complete classifications, script predicate)\n    CLASSIFY --> ERROR: CLASSIFICATION_FAILED (no classifications)\n    ASSESS --> ROUTE: ASSESSMENT_COMPLETE (complete assessments, script predicate)\n    ASSESS --> ERROR: ASSESSMENT_FAILED (no assessments)\n    ROUTE --> REVIEW: ROUTING_COMPLETE (complete routing plan, script predicate)\n    ROUTE --> ERROR: ROUTING_FAILED (no routing plan)\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\n    REVIEW --> ASSESS: USER_REQUEST_REWORK (rework_requested == true)\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/pr-triage/triage-report.md",
       ".docs/pr-triage/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 1877,
+      "skillDocBytes": 2019,
       "stateBytes": [
         709,
         403,
@@ -3377,7 +3727,7 @@ export const registrySkills = [
   {
     "slug": "product-manager",
     "name": "Product Manager",
-    "version": "1.0.2",
+    "version": "1.0.6",
     "schemaVersion": "2.1.0",
     "category": "Metaprogramming & Lifecycle",
     "description": "Event-driven product management and opportunity realization engine. Orchestrates opportunity discovery & worthwhileness research (new green-field projects vs existing product feature enhancements), strategic goal alignment, SMART requirement scoping, Eisenhower matrix prioritization, and lean vertical slice architecture.",
@@ -3670,6 +4020,11 @@ export const registrySkills = [
             "target": "EISENHOWER_PRIORITIZATION"
           },
           {
+            "signal": "CONTINUE_DESPITE_DOUBTS",
+            "target": "ALIGN_GOALS",
+            "guard": "!Array.isArray(context.vertical_slices) || context.vertical_slices.length === 0"
+          },
+          {
             "signal": "ABORT",
             "target": "ERROR"
           }
@@ -3704,24 +4059,24 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n\r\n    INIT --> SELECT_OPPORTUNITY_TYPE: RUNTIME_READY\r\n    INIT --> SETUP_RUNTIME: SETUP_REQUIRED\r\n\r\n    SETUP_RUNTIME --> SELECT_OPPORTUNITY_TYPE: SETUP_COMPLETE (exit_code == 0)\r\n    SETUP_RUNTIME --> ERROR: SETUP_FAILED (exit_code != 0)\r\n\r\n    SELECT_OPPORTUNITY_TYPE --> RESEARCH_DISCOVERY: OPPORTUNITY_SELECTED (opportunity_type != null)\r\n\r\n    RESEARCH_DISCOVERY --> VALIDATE_WORTHWHILENESS: DISCOVERY_COMPLETED\r\n    RESEARCH_DISCOVERY --> SELECT_OPPORTUNITY_TYPE: PIVOT_INTAKE\r\n\r\n    VALIDATE_WORTHWHILENESS --> ALIGN_GOALS: WORTHWHILE_CONFIRMED (script predicate)\r\n    VALIDATE_WORTHWHILENESS --> REVIEW_GATE: WORTHWHILE_DOUBTFUL\r\n\r\n    ALIGN_GOALS --> GATHER_TEST_REQUIREMENTS: GOALS_ALIGNED\r\n    ALIGN_GOALS --> RESEARCH_DISCOVERY: REALIGN_RESEARCH\r\n\r\n    GATHER_TEST_REQUIREMENTS --> FORMULATE_SMART: REQUIREMENTS_TESTED\r\n    GATHER_TEST_REQUIREMENTS --> ALIGN_GOALS: REVISE_GOALS\r\n\r\n    FORMULATE_SMART --> EISENHOWER_PRIORITIZATION: SMART_SCOPED\r\n    FORMULATE_SMART --> GATHER_TEST_REQUIREMENTS: REFINE_REQUIREMENTS\r\n\r\n    EISENHOWER_PRIORITIZATION --> VERTICAL_SLICING: PRIORITIZATION_COMPLETE\r\n    EISENHOWER_PRIORITIZATION --> FORMULATE_SMART: REVISE_SCOPE\r\n\r\n    VERTICAL_SLICING --> REVIEW_GATE: SLICES_DECOMPOSED\r\n    VERTICAL_SLICING --> EISENHOWER_PRIORITIZATION: REVISE_PRIORITIES\r\n\r\n    REVIEW_GATE --> PROJECTING: USER_APPROVED (script predicate)\r\n    REVIEW_GATE --> VERTICAL_SLICING: REVISE_SLICES\r\n    REVIEW_GATE --> EISENHOWER_PRIORITIZATION: REVISE_PRIORITIES\r\n    REVIEW_GATE --> ERROR: ABORT\r\n\r\n    PROJECTING --> SUCCESS: PROJECTED\r\n\r\n    SUCCESS --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    INIT --> SELECT_OPPORTUNITY_TYPE: RUNTIME_READY\n    INIT --> SETUP_RUNTIME: SETUP_REQUIRED\n\n    SETUP_RUNTIME --> SELECT_OPPORTUNITY_TYPE: SETUP_COMPLETE (exit_code == 0)\n    SETUP_RUNTIME --> ERROR: SETUP_FAILED (exit_code != 0)\n\n    SELECT_OPPORTUNITY_TYPE --> RESEARCH_DISCOVERY: OPPORTUNITY_SELECTED (opportunity_type != null)\n\n    RESEARCH_DISCOVERY --> VALIDATE_WORTHWHILENESS: DISCOVERY_COMPLETED\n    RESEARCH_DISCOVERY --> SELECT_OPPORTUNITY_TYPE: PIVOT_INTAKE\n\n    VALIDATE_WORTHWHILENESS --> ALIGN_GOALS: WORTHWHILE_CONFIRMED (script predicate)\n    VALIDATE_WORTHWHILENESS --> REVIEW_GATE: WORTHWHILE_DOUBTFUL\n\n    ALIGN_GOALS --> GATHER_TEST_REQUIREMENTS: GOALS_ALIGNED\n    ALIGN_GOALS --> RESEARCH_DISCOVERY: REALIGN_RESEARCH\n\n    GATHER_TEST_REQUIREMENTS --> FORMULATE_SMART: REQUIREMENTS_TESTED\n    GATHER_TEST_REQUIREMENTS --> ALIGN_GOALS: REVISE_GOALS\n\n    FORMULATE_SMART --> EISENHOWER_PRIORITIZATION: SMART_SCOPED\n    FORMULATE_SMART --> GATHER_TEST_REQUIREMENTS: REFINE_REQUIREMENTS\n\n    EISENHOWER_PRIORITIZATION --> VERTICAL_SLICING: PRIORITIZATION_COMPLETE\n    EISENHOWER_PRIORITIZATION --> FORMULATE_SMART: REVISE_SCOPE\n\n    VERTICAL_SLICING --> REVIEW_GATE: SLICES_DECOMPOSED\n    VERTICAL_SLICING --> EISENHOWER_PRIORITIZATION: REVISE_PRIORITIES\n\n    REVIEW_GATE --> PROJECTING: USER_APPROVED (script predicate)\n    REVIEW_GATE --> VERTICAL_SLICING: REVISE_SLICES\n    REVIEW_GATE --> EISENHOWER_PRIORITIZATION: REVISE_PRIORITIES\n    REVIEW_GATE --> ALIGN_GOALS: CONTINUE_DESPITE_DOUBTS (no slices yet)\n    REVIEW_GATE --> ERROR: ABORT\n\n    PROJECTING --> SUCCESS: PROJECTED\n\n    SUCCESS --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/product-manager/{{context.product_name}}-spec.md",
       ".docs/product-manager/{{context.product_name}}-eisenhower.md",
       ".docs/product-manager/inventory.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 6184,
+      "skillDocBytes": 6362,
       "stateBytes": [
-        1968,
+        2071,
         2701,
         997,
         2356,
-        1941,
+        2045,
         687,
         1333,
         2085,
-        1775,
+        2196,
         1664,
         1036,
         1272,
@@ -3733,7 +4088,7 @@ export const registrySkills = [
   {
     "slug": "release-notes",
     "name": "Release Notes",
-    "version": "1.0.0",
+    "version": "1.1.2",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "Automated changelog and release note generator that scopes changes, classifies entries, composes draft notes, validates formatting, and gates human approval.",
@@ -3749,22 +4104,28 @@ export const registrySkills = [
       "repository",
       "release_version",
       "scope_refs",
+      "format_policy",
+      "excluded_paths",
       "commits",
       "changelog_entries",
       "release_notes",
       "reviewed_notes",
       "review_decision",
+      "revision_feedback",
       "deliverable_path"
     ],
     "defaultContext": {
       "repository": null,
       "release_version": null,
       "scope_refs": [],
+      "format_policy": null,
+      "excluded_paths": [],
       "commits": [],
       "changelog_entries": [],
       "release_notes": null,
       "reviewed_notes": null,
       "review_decision": null,
+      "revision_feedback": null,
       "deliverable_path": null
     },
     "tools": [
@@ -3924,21 +4285,21 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> COLLECT: INTAKE_READY (valid scope)\r\n    INTAKE --> ERROR: INTAKE_INVALID (invalid scope)\r\n    COLLECT --> CLASSIFY: COLLECTION_COMPLETE (commits present)\r\n    COLLECT --> ERROR: COLLECTION_FAILED (no commits)\r\n    CLASSIFY --> COMPOSE: ENTRIES_CLASSIFIED (entries present)\r\n    CLASSIFY --> ERROR: CLASSIFICATION_FAILED (no entries)\r\n    COMPOSE --> VALIDATE: NOTES_COMPOSED (notes present)\r\n    COMPOSE --> ERROR: COMPOSITION_FAILED (no notes)\r\n    VALIDATE --> REVIEW: VALIDATION_PASSED (exit_code == 0)\r\n    VALIDATE --> ERROR: VALIDATION_FAILED (exit_code != 0)\r\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\r\n    REVIEW --> COMPOSE: USER_REQUEST_REVISIONS (revisions_requested == true)\r\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> COLLECT: INTAKE_READY (valid scope)\n    INTAKE --> ERROR: INTAKE_INVALID (invalid scope)\n    COLLECT --> CLASSIFY: COLLECTION_COMPLETE (commits present)\n    COLLECT --> ERROR: COLLECTION_FAILED (no commits)\n    CLASSIFY --> COMPOSE: ENTRIES_CLASSIFIED (entries present)\n    CLASSIFY --> ERROR: CLASSIFICATION_FAILED (no entries)\n    COMPOSE --> VALIDATE: NOTES_COMPOSED (notes present)\n    COMPOSE --> ERROR: COMPOSITION_FAILED (no notes)\n    VALIDATE --> REVIEW: VALIDATION_PASSED (exit_code == 0)\n    VALIDATE --> ERROR: VALIDATION_FAILED (exit_code != 0)\n    REVIEW --> SUCCESS: USER_APPROVED (approved == true)\n    REVIEW --> COMPOSE: USER_REQUEST_REVISIONS (revisions_requested == true)\n    REVIEW --> BLOCKED: USER_REJECTED (rejected == true)\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/release-notes/release-notes.md",
       ".docs/release-notes/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 1886,
+      "skillDocBytes": 3140,
       "stateBytes": [
         412,
         660,
-        595,
-        544,
+        651,
+        1409,
         450,
-        617,
-        576,
+        706,
+        629,
         372,
         519
       ]
@@ -3947,7 +4308,7 @@ export const registrySkills = [
   {
     "slug": "research-design-planner",
     "name": "Research Design Planner",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "schemaVersion": "2.1.0",
     "category": "General",
     "description": "One reactive entry point that helps users explore, choose, plan, or review a quantitative, qualitative, or mixed methods research design.",
@@ -4759,18 +5120,18 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n  [*] --> INIT\r\n  INIT --> INTAKE: RUNTIME_READY\r\n  INIT --> SETUP_RUNTIME: SETUP_REQUIRED\r\n  SETUP_RUNTIME --> INIT: SETUP_COMPLETE\r\n  SETUP_RUNTIME --> ERROR: SETUP_FAILED\r\n  INTAKE --> DECISIONS: INTAKE_COMPLETE\r\n  INTAKE --> CLARIFY: NEED_CLARIFICATION\r\n  INTAKE --> SYNTHESIZE: EXISTING_PLAN_REVIEW\r\n  CLARIFY --> DECISIONS: CLARIFIED\r\n  CLARIFY --> FOUNDATIONS: ROUTE_FOUNDATIONS\r\n  CLARIFY --> DECISIONS: ROUTE_APPROACH\r\n  CLARIFY --> DECISIONS: ROUTE_QUANTITATIVE\r\n  CLARIFY --> DECISIONS: ROUTE_QUALITATIVE\r\n  CLARIFY --> DECISIONS: ROUTE_MIXED_METHODS\r\n  CLARIFY --> PROPOSAL: ROUTE_PROPOSAL\r\n  CLARIFY --> SYNTHESIZE: ROUTE_REVIEW\r\n  CLARIFY --> DONE: USER_CANCELLED\r\n\r\n  state DECISIONS {\r\n    [*] --> ROUTE_TASK\r\n    ROUTE_TASK --> DISPATCH: USER_CHOICE_SUBMITTED [route_task option]\r\n    ROUTE_TASK --> DISPATCH: RECOMMENDATION_SUBMITTED [route_task option, confidence at least 0.7]\r\n    CHOOSE_APPROACH --> DISPATCH: USER_CHOICE_SUBMITTED [approach option]\r\n    CHOOSE_APPROACH --> DISPATCH: RECOMMENDATION_SUBMITTED [approach option, confidence at least 0.7]\r\n    CHOOSE_QUANTITATIVE_DESIGN --> DISPATCH: USER_CHOICE_SUBMITTED [quantitative design option]\r\n    CHOOSE_QUANTITATIVE_DESIGN --> DISPATCH: RECOMMENDATION_SUBMITTED [quantitative design option, confidence at least 0.7]\r\n    CHOOSE_QUALITATIVE_STRATEGY --> DISPATCH: USER_CHOICE_SUBMITTED [qualitative strategy option]\r\n    CHOOSE_QUALITATIVE_STRATEGY --> DISPATCH: RECOMMENDATION_SUBMITTED [qualitative strategy option, confidence at least 0.7]\r\n    CHOOSE_MIXED_METHODS_DESIGN --> DISPATCH: USER_CHOICE_SUBMITTED [mixed methods design option]\r\n    CHOOSE_MIXED_METHODS_DESIGN --> DISPATCH: RECOMMENDATION_SUBMITTED [mixed methods design option, confidence at least 0.7]\r\n    DISPATCH --> CHOOSE_APPROACH: GO_APPROACH\r\n    DISPATCH --> CHOOSE_QUANTITATIVE_DESIGN: GO_QUANTITATIVE\r\n    DISPATCH --> CHOOSE_QUALITATIVE_STRATEGY: GO_QUALITATIVE\r\n    DISPATCH --> CHOOSE_MIXED_METHODS_DESIGN: GO_MIXED_METHODS\r\n  }\r\n\r\n  state FOUNDATIONS {\r\n    [*] --> TOPIC_AND_PROBLEM\r\n    TOPIC_AND_PROBLEM --> LITERATURE_AND_THEORY: CONTINUE_TO_LITERATURE\r\n    TOPIC_AND_PROBLEM --> WRITING_AND_ETHICS: CONTINUE_TO_ETHICS\r\n    LITERATURE_AND_THEORY --> TOPIC_AND_PROBLEM: CONTINUE_TO_PROBLEM\r\n    LITERATURE_AND_THEORY --> WRITING_AND_ETHICS: CONTINUE_TO_ETHICS\r\n    WRITING_AND_ETHICS --> TOPIC_AND_PROBLEM: RETURN_TO_PROBLEM\r\n  }\r\n\r\n  state PROPOSAL {\r\n    [*] --> SECTION_ROUTER\r\n    SECTION_ROUTER --> INTRODUCTION: SECTION_INTRODUCTION\r\n    SECTION_ROUTER --> PURPOSE_AND_AIM: SECTION_PURPOSE\r\n    SECTION_ROUTER --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\r\n    INTRODUCTION --> PURPOSE_AND_AIM: SECTION_PURPOSE\r\n    INTRODUCTION --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\r\n    PURPOSE_AND_AIM --> INTRODUCTION: SECTION_INTRODUCTION\r\n    PURPOSE_AND_AIM --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\r\n    QUESTIONS_AND_HYPOTHESES --> INTRODUCTION: SECTION_INTRODUCTION\r\n    QUESTIONS_AND_HYPOTHESES --> PURPOSE_AND_AIM: SECTION_PURPOSE\r\n  }\r\n\r\n  state QUANTITATIVE {\r\n    [*] --> SURVEY\r\n    SURVEY --> ANALYSIS_PREREGISTRATION_VALIDITY: CONTINUE_TO_ANALYSIS\r\n    EXPERIMENT --> ANALYSIS_PREREGISTRATION_VALIDITY: CONTINUE_TO_ANALYSIS\r\n    ANALYSIS_PREREGISTRATION_VALIDITY --> SURVEY: RETURN_TO_SURVEY\r\n    ANALYSIS_PREREGISTRATION_VALIDITY --> EXPERIMENT: RETURN_TO_EXPERIMENT\r\n  }\r\n\r\n  state QUALITATIVE {\r\n    [*] --> ACCESS_SAMPLING_COLLECTION\r\n    ACCESS_SAMPLING_COLLECTION --> ANALYSIS_VALIDATION_REPORTING: CONTINUE_TO_ANALYSIS\r\n    ANALYSIS_VALIDATION_REPORTING --> ACCESS_SAMPLING_COLLECTION: RETURN_TO_COLLECTION\r\n  }\r\n\r\n  state MIXED_METHODS {\r\n    [*] --> STRAND_PROCEDURES\r\n    STRAND_PROCEDURES --> INTEGRATION_AND_INTERPRETATION: CONTINUE_TO_INTEGRATION\r\n    INTEGRATION_AND_INTERPRETATION --> STRAND_PROCEDURES: RETURN_TO_STRANDS\r\n  }\r\n\r\n  DECISIONS --> DONE: USER_CANCELLED\r\n  DECISIONS --> CLARIFY: NEED_CLARIFICATION\r\n  DECISIONS --> CLARIFY: CHILD RECOMMENDATION_FALLBACK\r\n  DECISIONS --> FOUNDATIONS: DISPATCH GO_FOUNDATIONS\r\n  DECISIONS --> PROPOSAL: DISPATCH GO_PROPOSAL\r\n  DECISIONS --> QUANTITATIVE: DISPATCH GO_SURVEY or GO_EXPERIMENT\r\n  DECISIONS --> QUALITATIVE: DISPATCH GO_QUAL_STRATEGY\r\n  DECISIONS --> MIXED_METHODS: DISPATCH GO_MIXED_DESIGN\r\n  DECISIONS --> SYNTHESIZE: DISPATCH GO_REVIEW\r\n  DECISIONS --> CLARIFY: DISPATCH GO_CLARIFY\r\n  FOUNDATIONS --> DECISIONS: RETURN_TO_ROUTER\r\n  FOUNDATIONS --> INTAKE: RETURN_TO_INTAKE\r\n  FOUNDATIONS --> SYNTHESIZE: FINISH_SECTION\r\n  FOUNDATIONS --> DECISIONS: LEAF SELECT_APPROACH\r\n  FOUNDATIONS --> PROPOSAL: LEAF SELECT_PROPOSAL_SECTION\r\n  FOUNDATIONS --> CLARIFY: LEAF ASK_CLARIFY\r\n  FOUNDATIONS --> SYNTHESIZE: LEAF SYNTHESIZE\r\n  PROPOSAL --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\r\n  PROPOSAL --> DECISIONS: RETURN_TO_ROUTER\r\n  PROPOSAL --> SYNTHESIZE: FINISH_SECTION\r\n  PROPOSAL --> FOUNDATIONS: SECTION_ROUTER SECTION_OTHER\r\n  PROPOSAL --> CLARIFY: LEAF ASK_CLARIFY\r\n  PROPOSAL --> SYNTHESIZE: LEAF SYNTHESIZE\r\n  QUANTITATIVE --> DECISIONS: RETURN_TO_ROUTER\r\n  QUANTITATIVE --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\r\n  QUANTITATIVE --> SYNTHESIZE: FINISH_DESIGN\r\n  QUANTITATIVE --> CLARIFY: LEAF ASK_CLARIFY\r\n  QUANTITATIVE --> SYNTHESIZE: LEAF SYNTHESIZE\r\n  QUALITATIVE --> DECISIONS: RETURN_TO_ROUTER\r\n  QUALITATIVE --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\r\n  QUALITATIVE --> SYNTHESIZE: FINISH_DESIGN\r\n  QUALITATIVE --> CLARIFY: LEAF ASK_CLARIFY\r\n  QUALITATIVE --> SYNTHESIZE: LEAF SYNTHESIZE\r\n  MIXED_METHODS --> DECISIONS: RETURN_TO_ROUTER\r\n  MIXED_METHODS --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\r\n  MIXED_METHODS --> SYNTHESIZE: FINISH_DESIGN\r\n  MIXED_METHODS --> CLARIFY: LEAF ASK_CLARIFY\r\n  MIXED_METHODS --> SYNTHESIZE: LEAF SYNTHESIZE\r\n\r\n  SYNTHESIZE --> DONE: DELIVERED\r\n  SYNTHESIZE --> CLARIFY: REFINE\r\n  SYNTHESIZE --> DECISIONS: CONTINUE_DESIGN\r\n  ERROR --> [*]\r\n  BYPASS_DETECTED --> [*]\r\n  DONE --> [*]",
+    "mermaidChart": "stateDiagram-v2\n  [*] --> INIT\n  INIT --> INTAKE: RUNTIME_READY\n  INIT --> SETUP_RUNTIME: SETUP_REQUIRED\n  SETUP_RUNTIME --> INIT: SETUP_COMPLETE\n  SETUP_RUNTIME --> ERROR: SETUP_FAILED\n  INTAKE --> DECISIONS: INTAKE_COMPLETE\n  INTAKE --> CLARIFY: NEED_CLARIFICATION\n  INTAKE --> SYNTHESIZE: EXISTING_PLAN_REVIEW\n  CLARIFY --> DECISIONS: CLARIFIED\n  CLARIFY --> FOUNDATIONS: ROUTE_FOUNDATIONS\n  CLARIFY --> DECISIONS: ROUTE_APPROACH\n  CLARIFY --> DECISIONS: ROUTE_QUANTITATIVE\n  CLARIFY --> DECISIONS: ROUTE_QUALITATIVE\n  CLARIFY --> DECISIONS: ROUTE_MIXED_METHODS\n  CLARIFY --> PROPOSAL: ROUTE_PROPOSAL\n  CLARIFY --> SYNTHESIZE: ROUTE_REVIEW\n  CLARIFY --> DONE: USER_CANCELLED\n\n  state DECISIONS {\n    [*] --> ROUTE_TASK\n    ROUTE_TASK --> DISPATCH: USER_CHOICE_SUBMITTED [route_task option]\n    ROUTE_TASK --> DISPATCH: RECOMMENDATION_SUBMITTED [route_task option, confidence at least 0.7]\n    CHOOSE_APPROACH --> DISPATCH: USER_CHOICE_SUBMITTED [approach option]\n    CHOOSE_APPROACH --> DISPATCH: RECOMMENDATION_SUBMITTED [approach option, confidence at least 0.7]\n    CHOOSE_QUANTITATIVE_DESIGN --> DISPATCH: USER_CHOICE_SUBMITTED [quantitative design option]\n    CHOOSE_QUANTITATIVE_DESIGN --> DISPATCH: RECOMMENDATION_SUBMITTED [quantitative design option, confidence at least 0.7]\n    CHOOSE_QUALITATIVE_STRATEGY --> DISPATCH: USER_CHOICE_SUBMITTED [qualitative strategy option]\n    CHOOSE_QUALITATIVE_STRATEGY --> DISPATCH: RECOMMENDATION_SUBMITTED [qualitative strategy option, confidence at least 0.7]\n    CHOOSE_MIXED_METHODS_DESIGN --> DISPATCH: USER_CHOICE_SUBMITTED [mixed methods design option]\n    CHOOSE_MIXED_METHODS_DESIGN --> DISPATCH: RECOMMENDATION_SUBMITTED [mixed methods design option, confidence at least 0.7]\n    DISPATCH --> CHOOSE_APPROACH: GO_APPROACH\n    DISPATCH --> CHOOSE_QUANTITATIVE_DESIGN: GO_QUANTITATIVE\n    DISPATCH --> CHOOSE_QUALITATIVE_STRATEGY: GO_QUALITATIVE\n    DISPATCH --> CHOOSE_MIXED_METHODS_DESIGN: GO_MIXED_METHODS\n  }\n\n  state FOUNDATIONS {\n    [*] --> TOPIC_AND_PROBLEM\n    TOPIC_AND_PROBLEM --> LITERATURE_AND_THEORY: CONTINUE_TO_LITERATURE\n    TOPIC_AND_PROBLEM --> WRITING_AND_ETHICS: CONTINUE_TO_ETHICS\n    LITERATURE_AND_THEORY --> TOPIC_AND_PROBLEM: CONTINUE_TO_PROBLEM\n    LITERATURE_AND_THEORY --> WRITING_AND_ETHICS: CONTINUE_TO_ETHICS\n    WRITING_AND_ETHICS --> TOPIC_AND_PROBLEM: RETURN_TO_PROBLEM\n  }\n\n  state PROPOSAL {\n    [*] --> SECTION_ROUTER\n    SECTION_ROUTER --> INTRODUCTION: SECTION_INTRODUCTION\n    SECTION_ROUTER --> PURPOSE_AND_AIM: SECTION_PURPOSE\n    SECTION_ROUTER --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\n    INTRODUCTION --> PURPOSE_AND_AIM: SECTION_PURPOSE\n    INTRODUCTION --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\n    PURPOSE_AND_AIM --> INTRODUCTION: SECTION_INTRODUCTION\n    PURPOSE_AND_AIM --> QUESTIONS_AND_HYPOTHESES: SECTION_QUESTIONS\n    QUESTIONS_AND_HYPOTHESES --> INTRODUCTION: SECTION_INTRODUCTION\n    QUESTIONS_AND_HYPOTHESES --> PURPOSE_AND_AIM: SECTION_PURPOSE\n  }\n\n  state QUANTITATIVE {\n    [*] --> SURVEY\n    SURVEY --> ANALYSIS_PREREGISTRATION_VALIDITY: CONTINUE_TO_ANALYSIS\n    EXPERIMENT --> ANALYSIS_PREREGISTRATION_VALIDITY: CONTINUE_TO_ANALYSIS\n    ANALYSIS_PREREGISTRATION_VALIDITY --> SURVEY: RETURN_TO_SURVEY\n    ANALYSIS_PREREGISTRATION_VALIDITY --> EXPERIMENT: RETURN_TO_EXPERIMENT\n  }\n\n  state QUALITATIVE {\n    [*] --> ACCESS_SAMPLING_COLLECTION\n    ACCESS_SAMPLING_COLLECTION --> ANALYSIS_VALIDATION_REPORTING: CONTINUE_TO_ANALYSIS\n    ANALYSIS_VALIDATION_REPORTING --> ACCESS_SAMPLING_COLLECTION: RETURN_TO_COLLECTION\n  }\n\n  state MIXED_METHODS {\n    [*] --> STRAND_PROCEDURES\n    STRAND_PROCEDURES --> INTEGRATION_AND_INTERPRETATION: CONTINUE_TO_INTEGRATION\n    INTEGRATION_AND_INTERPRETATION --> STRAND_PROCEDURES: RETURN_TO_STRANDS\n  }\n\n  DECISIONS --> DONE: USER_CANCELLED\n  DECISIONS --> CLARIFY: NEED_CLARIFICATION\n  DECISIONS --> CLARIFY: CHILD RECOMMENDATION_FALLBACK\n  DECISIONS --> FOUNDATIONS: DISPATCH GO_FOUNDATIONS\n  DECISIONS --> PROPOSAL: DISPATCH GO_PROPOSAL\n  DECISIONS --> QUANTITATIVE: DISPATCH GO_SURVEY or GO_EXPERIMENT\n  DECISIONS --> QUALITATIVE: DISPATCH GO_QUAL_STRATEGY\n  DECISIONS --> MIXED_METHODS: DISPATCH GO_MIXED_DESIGN\n  DECISIONS --> SYNTHESIZE: DISPATCH GO_REVIEW\n  DECISIONS --> CLARIFY: DISPATCH GO_CLARIFY\n  FOUNDATIONS --> DECISIONS: RETURN_TO_ROUTER\n  FOUNDATIONS --> INTAKE: RETURN_TO_INTAKE\n  FOUNDATIONS --> SYNTHESIZE: FINISH_SECTION\n  FOUNDATIONS --> DECISIONS: LEAF SELECT_APPROACH\n  FOUNDATIONS --> PROPOSAL: LEAF SELECT_PROPOSAL_SECTION\n  FOUNDATIONS --> CLARIFY: LEAF ASK_CLARIFY\n  FOUNDATIONS --> SYNTHESIZE: LEAF SYNTHESIZE\n  PROPOSAL --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\n  PROPOSAL --> DECISIONS: RETURN_TO_ROUTER\n  PROPOSAL --> SYNTHESIZE: FINISH_SECTION\n  PROPOSAL --> FOUNDATIONS: SECTION_ROUTER SECTION_OTHER\n  PROPOSAL --> CLARIFY: LEAF ASK_CLARIFY\n  PROPOSAL --> SYNTHESIZE: LEAF SYNTHESIZE\n  QUANTITATIVE --> DECISIONS: RETURN_TO_ROUTER\n  QUANTITATIVE --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\n  QUANTITATIVE --> SYNTHESIZE: FINISH_DESIGN\n  QUANTITATIVE --> CLARIFY: LEAF ASK_CLARIFY\n  QUANTITATIVE --> SYNTHESIZE: LEAF SYNTHESIZE\n  QUALITATIVE --> DECISIONS: RETURN_TO_ROUTER\n  QUALITATIVE --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\n  QUALITATIVE --> SYNTHESIZE: FINISH_DESIGN\n  QUALITATIVE --> CLARIFY: LEAF ASK_CLARIFY\n  QUALITATIVE --> SYNTHESIZE: LEAF SYNTHESIZE\n  MIXED_METHODS --> DECISIONS: RETURN_TO_ROUTER\n  MIXED_METHODS --> FOUNDATIONS: RETURN_TO_FOUNDATIONS\n  MIXED_METHODS --> SYNTHESIZE: FINISH_DESIGN\n  MIXED_METHODS --> CLARIFY: LEAF ASK_CLARIFY\n  MIXED_METHODS --> SYNTHESIZE: LEAF SYNTHESIZE\n\n  SYNTHESIZE --> DONE: DELIVERED\n  SYNTHESIZE --> CLARIFY: REFINE\n  SYNTHESIZE --> DECISIONS: CONTINUE_DESIGN\n  ERROR --> [*]\n  BYPASS_DETECTED --> [*]\n  DONE --> [*]",
     "instructionBytes": {
-      "skillDocBytes": 2074,
+      "skillDocBytes": 2252,
       "stateBytes": [
         764,
         911,
         1689,
-        1149,
-        1142,
-        1169,
-        1044,
-        1081,
+        2009,
+        1914,
+        1961,
+        1832,
+        1897,
         606,
         935,
         912,
@@ -4799,7 +5160,7 @@ export const registrySkills = [
   {
     "slug": "resume-manager",
     "name": "Resume Manager",
-    "version": "2.4.0",
+    "version": "2.10.5",
     "schemaVersion": "2.1.0",
     "category": "Career & Automation",
     "description": "Consolidated reactive career management engine. Orchestrates master profile bootstrapping, continuous achievement maintenance, multi-track profile specialization (Senior Technical, Practical Mid-Level, Operations Management, Client Solutions, and Adjacent Industry), and job application tailoring with automated overqualification and anti-flight risk calibration.",
@@ -4827,13 +5188,22 @@ export const registrySkills = [
       "overqualified_risk",
       "calibration_notes",
       "jd_text",
+      "jd_requirements",
+      "candidate_experience_summary",
       "keywords",
       "output_dir",
       "resume_path",
       "cover_letter_path",
       "alignment_path",
       "interview_prep_path",
-      "new_achievements"
+      "resume_text",
+      "cover_letter_text",
+      "voice_register",
+      "authenticity_flags",
+      "unverified_metrics",
+      "new_achievements",
+      "project_record",
+      "selected_projects"
     ],
     "defaultContext": {
       "mode": null,
@@ -4857,7 +5227,14 @@ export const registrySkills = [
       "cover_letter_path": null,
       "alignment_path": null,
       "interview_prep_path": null,
-      "new_achievements": []
+      "resume_text": null,
+      "cover_letter_text": null,
+      "voice_register": null,
+      "authenticity_flags": [],
+      "unverified_metrics": [],
+      "new_achievements": [],
+      "project_record": [],
+      "selected_projects": []
     },
     "tools": [
       "run_command",
@@ -4871,7 +5248,7 @@ export const registrySkills = [
     "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill resume-manager",
     "installCmd": "npx -y @reactive-skills/axi invoke resume-manager",
     "author": "Reactive Skills Core Team",
-    "stateCount": 21,
+    "stateCount": 22,
     "states": [
       {
         "name": "INIT",
@@ -4998,13 +5375,7 @@ export const registrySkills = [
         "transitions": [
           {
             "signal": "RECORDED",
-            "target": "PERSIST_PROFILE",
-            "judgment": {
-              "type": "predicate",
-              "criterion": "Is the achievement bullet verb-first Google XYZ, opening with a strong verb other than Accomplished, with a quantified measurement [Y] and a specific method [Z]?",
-              "minConfidence": 0.85,
-              "fallbackTarget": "RECORD_ACCOMPLISHMENT"
-            }
+            "target": "PERSIST_PROFILE"
           },
           {
             "signal": "RECORD_MORE",
@@ -5076,24 +5447,27 @@ export const registrySkills = [
           {
             "signal": "CALIBRATION_REQUIRED",
             "target": "CALIBRATE_FRAMING",
-            "guard": "payload.overqualified_risk == true",
+            "guard": "payload.overqualified_risk == true && ['strong_fit', 'conditional_fit'].includes(payload.role_fit)",
             "judgment": {
               "type": "categorical",
               "criterion": "Classify candidate role fit as strong_fit, conditional_fit, or weak_fit based on verified experience against job requirements.",
-              "minConfidence": 0.8,
               "fallbackTarget": "FIT_REVIEW"
             }
           },
           {
             "signal": "STANDARD_MATCH",
             "target": "GAP_ANALYSIS",
-            "guard": "payload.overqualified_risk != true",
+            "guard": "payload.overqualified_risk != true && ['strong_fit', 'conditional_fit'].includes(payload.role_fit)",
             "judgment": {
               "type": "categorical",
               "criterion": "Classify candidate role fit as strong_fit, conditional_fit, or weak_fit based on verified experience against job requirements.",
-              "minConfidence": 0.8,
               "fallbackTarget": "FIT_REVIEW"
             }
+          },
+          {
+            "signal": "FIT_REVIEW_REQUIRED",
+            "target": "FIT_REVIEW",
+            "guard": "typeof payload.role_fit === 'string' && payload.role_fit.length > 0"
           }
         ],
         "model": {
@@ -5111,7 +5485,12 @@ export const registrySkills = [
           {
             "signal": "FIT_APPROVED",
             "target": "GAP_ANALYSIS",
-            "guard": "event.payload.approved === true"
+            "guard": "event.payload.approved === true && context.overqualified_risk !== true"
+          },
+          {
+            "signal": "FIT_APPROVED_CALIBRATE",
+            "target": "CALIBRATE_FRAMING",
+            "guard": "event.payload.approved === true && context.overqualified_risk === true"
           },
           {
             "signal": "FIT_REEVALUATE",
@@ -5181,14 +5560,38 @@ export const registrySkills = [
         "transitions": [
           {
             "signal": "MATERIALS_DRAFTED",
-            "target": "EXPORTING",
+            "target": "AUTHENTICITY_REVIEW",
             "guard": "payload.timeline_reconciled == true && payload.unresolved_gap_count == 0",
             "judgment": {
               "type": "predicate",
-              "criterion": "Does the drafted application cover letter adhere to professional voice standards and remain free of AI clichés, generic buzzwords, or sycophantic corporate openings?",
-              "minConfidence": 0.7,
+              "criterion": "Does the cover letter in cover_letter_text follow the voice_register professional voice standards and stay free of AI writing clichés (such as \"I am writing to express my enthusiastic interest\", \"testament to\", \"delve\", \"leverage\", \"synergy\"), corporate buzzword slop, and ungrounded flattery?",
               "fallbackTarget": "DRAFTING"
             }
+          }
+        ]
+      },
+      {
+        "name": "AUTHENTICITY_REVIEW",
+        "description": "Audit resume headline and bullets for AI-generated tells and unverified metrics before export",
+        "tools": [
+          "view_file",
+          "ask_question"
+        ],
+        "transitions": [
+          {
+            "signal": "RESUME_AUTHENTIC",
+            "target": "EXPORTING",
+            "guard": "payload.authenticity_flag_count == 0 && payload.unverified_metric_count == 0",
+            "judgment": {
+              "type": "predicate",
+              "criterion": "Does the resume text in resume_text read as written by the candidate, with concrete systems, actions, results, and methods in each bullet and no buzzwords or template phrasing?",
+              "fallbackTarget": "DRAFTING"
+            }
+          },
+          {
+            "signal": "RESUME_FLAGGED",
+            "target": "DRAFTING",
+            "guard": "payload.authenticity_flag_count > 0 || payload.unverified_metric_count > 0"
           }
         ]
       },
@@ -5260,42 +5663,43 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n\r\n    INIT --> SELECT_MODE: RUNTIME_READY\r\n    INIT --> SETUP_MCP: SETUP_REQUIRED\r\n\r\n    SETUP_MCP --> SELECT_MODE: SETUP_COMPLETE [exit_code == 0]\r\n    SETUP_MCP --> ERROR: SETUP_FAILED [exit_code != 0]\r\n\r\n    state \"SELECT_MODE\" as SELECT_MODE\r\n    SELECT_MODE --> INGEST_JD: MODE_CUSTOMIZE\r\n    SELECT_MODE --> INSPECT_PROFILE: MODE_MAINTAIN\r\n    SELECT_MODE --> PROFILE_BOOTSTRAP: MODE_BOOTSTRAP\r\n    SELECT_MODE --> MANAGE_PROFILES: MODE_MANAGE_PROFILES\r\n\r\n    %% Bootstrap Track\r\n    state \"PROFILE_BOOTSTRAP\" as PROFILE_BOOTSTRAP\r\n    PROFILE_BOOTSTRAP --> SYNTHESIZE_PROFILES: INTERVIEW_COMPLETE\r\n    PROFILE_BOOTSTRAP --> SELECT_MODE: ABORT_BOOTSTRAP\r\n\r\n    state \"SYNTHESIZE_PROFILES\" as SYNTHESIZE_PROFILES\r\n    SYNTHESIZE_PROFILES --> SUCCESS: PROFILES_SYNTHESIZED\r\n\r\n    %% Maintain Track\r\n    state \"INSPECT_PROFILE\" as INSPECT_PROFILE\r\n    INSPECT_PROFILE --> RECORD_ACCOMPLISHMENT: PROFILE_LOADED\r\n    INSPECT_PROFILE --> PROFILE_BOOTSTRAP: NO_PROFILE_FOUND\r\n\r\n    state \"RECORD_ACCOMPLISHMENT\" as RECORD_ACCOMPLISHMENT\r\n    RECORD_ACCOMPLISHMENT --> PERSIST_PROFILE: RECORDED [XYZ predicate judgment >= 0.85]\r\n    RECORD_ACCOMPLISHMENT --> RECORD_ACCOMPLISHMENT: RECORD_MORE\r\n\r\n    state \"PERSIST_PROFILE\" as PERSIST_PROFILE\r\n    PERSIST_PROFILE --> SUCCESS: PROFILE_SAVED\r\n\r\n    %% Profile Track Management\r\n    state \"MANAGE_PROFILES\" as MANAGE_PROFILES\r\n    MANAGE_PROFILES --> SUCCESS: PROFILES_UPDATED\r\n    MANAGE_PROFILES --> INGEST_JD: SWITCH_TO_CUSTOMIZE\r\n\r\n    %% Customization Track\r\n    state \"INGEST_JD\" as INGEST_JD\r\n    INGEST_JD --> PROFILE_SELECTION: JD_INGESTED [company_name != null]\r\n\r\n    state \"PROFILE_SELECTION\" as PROFILE_SELECTION\r\n    PROFILE_SELECTION --> CALIBRATE_FRAMING: CALIBRATION_REQUIRED [overqualified_risk == true and judgment accepted]\r\n    PROFILE_SELECTION --> GAP_ANALYSIS: STANDARD_MATCH [overqualified_risk != true and judgment accepted]\r\n    PROFILE_SELECTION --> FIT_REVIEW: FIT_REVIEW_REQUIRED [role_fit == weak_fit or role_fit_confidence < 0.8 or judgment rejected]\r\n\r\n    state \"FIT_REVIEW\" as FIT_REVIEW\r\n    FIT_REVIEW --> GAP_ANALYSIS: FIT_APPROVED\r\n    FIT_REVIEW --> PROFILE_SELECTION: FIT_REEVALUATE\r\n    FIT_REVIEW --> SELECT_MODE: FIT_REJECTED\r\n\r\n    state \"CALIBRATE_FRAMING\" as CALIBRATE_FRAMING\r\n    CALIBRATE_FRAMING --> GAP_ANALYSIS: FRAMING_CALIBRATED\r\n\r\n    state \"GAP_ANALYSIS\" as GAP_ANALYSIS\r\n    GAP_ANALYSIS --> COMPANY_ALIGNMENT: ANALYSIS_COMPLETE\r\n\r\n    state \"COMPANY_ALIGNMENT\" as COMPANY_ALIGNMENT\r\n    COMPANY_ALIGNMENT --> DRAFTING: ALIGNMENT_DRAFTED\r\n\r\n    state \"DRAFTING\" as DRAFTING\r\n    DRAFTING --> EXPORTING: MATERIALS_DRAFTED [timeline_reconciled == true, gaps == 0, and voice predicate judgment confidence >= 0.7]\r\n\r\n    state \"EXPORTING\" as EXPORTING\r\n    EXPORTING --> INTERVIEW_PREP: EXPORT_COMPLETE [exit_code == 0]\r\n    EXPORTING --> ERROR: EXPORT_FAILED [exit_code != 0]\r\n\r\n    state \"INTERVIEW_PREP\" as INTERVIEW_PREP\r\n    INTERVIEW_PREP --> EVOLVE_PROFILE: PREP_GENERATED\r\n\r\n    state \"EVOLVE_PROFILE\" as EVOLVE_PROFILE\r\n    EVOLVE_PROFILE --> SUCCESS: EVOLUTION_COMPLETE\r\n    EVOLVE_PROFILE --> SUCCESS: SKIP_EVOLUTION\r\n\r\n    state \"SUCCESS\" as SUCCESS\r\n    state \"ERROR\" as ERROR\r\n\r\n    SUCCESS --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    INIT --> SELECT_MODE: RUNTIME_READY\n    INIT --> SETUP_MCP: SETUP_REQUIRED\n\n    SETUP_MCP --> SELECT_MODE: SETUP_COMPLETE [exit_code == 0]\n    SETUP_MCP --> ERROR: SETUP_FAILED [exit_code != 0]\n\n    state \"SELECT_MODE\" as SELECT_MODE\n    SELECT_MODE --> INGEST_JD: MODE_CUSTOMIZE\n    SELECT_MODE --> INSPECT_PROFILE: MODE_MAINTAIN\n    SELECT_MODE --> PROFILE_BOOTSTRAP: MODE_BOOTSTRAP\n    SELECT_MODE --> MANAGE_PROFILES: MODE_MANAGE_PROFILES\n\n    %% Bootstrap Track\n    state \"PROFILE_BOOTSTRAP\" as PROFILE_BOOTSTRAP\n    PROFILE_BOOTSTRAP --> SYNTHESIZE_PROFILES: INTERVIEW_COMPLETE\n    PROFILE_BOOTSTRAP --> SELECT_MODE: ABORT_BOOTSTRAP\n\n    state \"SYNTHESIZE_PROFILES\" as SYNTHESIZE_PROFILES\n    SYNTHESIZE_PROFILES --> SUCCESS: PROFILES_SYNTHESIZED\n\n    %% Maintain Track\n    state \"INSPECT_PROFILE\" as INSPECT_PROFILE\n    INSPECT_PROFILE --> RECORD_ACCOMPLISHMENT: PROFILE_LOADED\n    INSPECT_PROFILE --> PROFILE_BOOTSTRAP: NO_PROFILE_FOUND\n\n    state \"RECORD_ACCOMPLISHMENT\" as RECORD_ACCOMPLISHMENT\n    RECORD_ACCOMPLISHMENT --> PERSIST_PROFILE: RECORDED [candidate approved the bullets]\n    RECORD_ACCOMPLISHMENT --> RECORD_ACCOMPLISHMENT: RECORD_MORE\n\n    state \"PERSIST_PROFILE\" as PERSIST_PROFILE\n    PERSIST_PROFILE --> SUCCESS: PROFILE_SAVED\n\n    %% Profile Track Management\n    state \"MANAGE_PROFILES\" as MANAGE_PROFILES\n    MANAGE_PROFILES --> SUCCESS: PROFILES_UPDATED\n    MANAGE_PROFILES --> INGEST_JD: SWITCH_TO_CUSTOMIZE\n\n    %% Customization Track\n    state \"INGEST_JD\" as INGEST_JD\n    INGEST_JD --> PROFILE_SELECTION: JD_INGESTED [company_name != null]\n\n    state \"PROFILE_SELECTION\" as PROFILE_SELECTION\n    PROFILE_SELECTION --> CALIBRATE_FRAMING: CALIBRATION_REQUIRED [role_fit in strong_fit, conditional_fit and overqualified_risk == true and judgment P(picked) >= 0.8]\n    PROFILE_SELECTION --> GAP_ANALYSIS: STANDARD_MATCH [role_fit in strong_fit, conditional_fit and overqualified_risk != true and judgment P(picked) >= 0.8]\n    PROFILE_SELECTION --> FIT_REVIEW: FIT_REVIEW_REQUIRED [role_fit == weak_fit or other, or role_fit_confidence < 0.8]\n    PROFILE_SELECTION --> FIT_REVIEW: judgment fallback [P(picked) < 0.8]\n\n    state \"FIT_REVIEW\" as FIT_REVIEW\n    FIT_REVIEW --> GAP_ANALYSIS: FIT_APPROVED [overqualified_risk != true]\n    FIT_REVIEW --> CALIBRATE_FRAMING: FIT_APPROVED_CALIBRATE [overqualified_risk == true]\n    FIT_REVIEW --> PROFILE_SELECTION: FIT_REEVALUATE\n    FIT_REVIEW --> SELECT_MODE: FIT_REJECTED\n\n    state \"CALIBRATE_FRAMING\" as CALIBRATE_FRAMING\n    CALIBRATE_FRAMING --> GAP_ANALYSIS: FRAMING_CALIBRATED\n\n    state \"GAP_ANALYSIS\" as GAP_ANALYSIS\n    GAP_ANALYSIS --> COMPANY_ALIGNMENT: ANALYSIS_COMPLETE\n\n    state \"COMPANY_ALIGNMENT\" as COMPANY_ALIGNMENT\n    COMPANY_ALIGNMENT --> DRAFTING: ALIGNMENT_DRAFTED\n\n    state \"DRAFTING\" as DRAFTING\n    DRAFTING --> AUTHENTICITY_REVIEW: MATERIALS_DRAFTED [timeline_reconciled == true, gaps == 0, and voice predicate judgment P(clean) >= 0.75]\n    DRAFTING --> DRAFTING: judgment fallback [voice P(clean) < 0.75]\n\n    state \"AUTHENTICITY_REVIEW\" as AUTHENTICITY_REVIEW\n    AUTHENTICITY_REVIEW --> EXPORTING: RESUME_AUTHENTIC [flag counts == 0 and resume predicate judgment P(clean) >= 0.75]\n    AUTHENTICITY_REVIEW --> DRAFTING: RESUME_FLAGGED [authenticity_flag_count > 0 or unverified_metric_count > 0]\n    AUTHENTICITY_REVIEW --> DRAFTING: judgment fallback [resume P(clean) < 0.75]\n\n    state \"EXPORTING\" as EXPORTING\n    EXPORTING --> INTERVIEW_PREP: EXPORT_COMPLETE [exit_code == 0]\n    EXPORTING --> ERROR: EXPORT_FAILED [exit_code != 0]\n\n    state \"INTERVIEW_PREP\" as INTERVIEW_PREP\n    INTERVIEW_PREP --> EVOLVE_PROFILE: PREP_GENERATED\n\n    state \"EVOLVE_PROFILE\" as EVOLVE_PROFILE\n    EVOLVE_PROFILE --> SUCCESS: EVOLUTION_COMPLETE\n    EVOLVE_PROFILE --> SUCCESS: SKIP_EVOLUTION\n\n    state \"SUCCESS\" as SUCCESS\n    state \"ERROR\" as ERROR\n\n    SUCCESS --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/resume-manager/snapshot.md",
       ".docs/resume-manager/inventory.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 9028,
+      "skillDocBytes": 11765,
       "stateBytes": [
+        3683,
         2115,
-        1601,
-        5445,
+        2299,
+        10722,
         414,
-        1407,
+        1727,
         1403,
-        814,
-        1548,
+        1078,
+        2325,
         1290,
-        810,
+        1112,
         1041,
-        1961,
+        5162,
         1763,
-        1058,
-        2507,
-        3215,
-        1574,
+        1582,
+        3167,
+        5353,
+        3715,
         2183,
         864,
         1175,
-        2123
+        2516
       ]
     }
   },
   {
     "slug": "security-scan",
     "name": "Security Scan",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.0.0",
     "category": "General",
     "description": "Pre-commit secret and credential scanner with remediation checklist — scans staged changes for API keys, tokens, private keys, hardcoded credentials, insecure defaults",
@@ -5497,32 +5901,527 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> COLLECT_STAGED\r\n    COLLECT_STAGED --> SCAN_PIPELINE : STAGED_FILES\\n(guard: staged_files.length > 0)\r\n\r\n    state SCAN_PIPELINE {\r\n        [*] --> SECRETS_SCAN\r\n        SECRETS_SCAN --> CREDENTIALS_SCAN : SECRETS_SCANNED\\n(guard: exit_code === 0)\r\n        CREDENTIALS_SCAN --> CONFIG_SCAN : CREDENTIALS_SCANNED\\n(guard: exit_code === 0)\r\n        CONFIG_SCAN --> REPORT : CONFIG_SCANNED\\n(guard: exit_code === 0, exits SCAN_PIPELINE)\r\n    }\r\n\r\n    state REPORT {\r\n        [*] --> VIOLATION_SUMMARY\r\n        VIOLATION_SUMMARY --> REMEDIATION : SUMMARY_GENERATED\\n(guard: exit_code === 0)\r\n        REMEDIATION --> GATE : REMEDIATION_GENERATED\\n(guard: exit_code === 0, exits REPORT)\r\n    }\r\n\r\n    GATE --> COMPLETED : USER_APPROVED\\n(guard: approved === true)\r\n    GATE --> SCAN_PIPELINE : REQUEST_REMEDIATION\\n(guard: remediation_requested === true)\r\n    GATE --> BLOCKED : USER_REJECTED\\n(guard: rejected === true)\r\n\r\n    COMPLETED --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> COLLECT_STAGED\n    COLLECT_STAGED --> SCAN_PIPELINE : STAGED_FILES\\n(guard: staged_files.length > 0)\n\n    state SCAN_PIPELINE {\n        [*] --> SECRETS_SCAN\n        SECRETS_SCAN --> CREDENTIALS_SCAN : SECRETS_SCANNED\\n(guard: exit_code === 0)\n        CREDENTIALS_SCAN --> CONFIG_SCAN : CREDENTIALS_SCANNED\\n(guard: exit_code === 0)\n        CONFIG_SCAN --> REPORT : CONFIG_SCANNED\\n(guard: exit_code === 0, exits SCAN_PIPELINE)\n    }\n\n    state REPORT {\n        [*] --> VIOLATION_SUMMARY\n        VIOLATION_SUMMARY --> REMEDIATION : SUMMARY_GENERATED\\n(guard: exit_code === 0)\n        REMEDIATION --> GATE : REMEDIATION_GENERATED\\n(guard: exit_code === 0, exits REPORT)\n    }\n\n    GATE --> COMPLETED : USER_APPROVED\\n(guard: approved === true)\n    GATE --> SCAN_PIPELINE : REQUEST_REMEDIATION\\n(guard: remediation_requested === true)\n    GATE --> BLOCKED : USER_REJECTED\\n(guard: rejected === true)\n\n    COMPLETED --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/security-scan/findings.md",
       ".docs/security-scan/remediation-checklist.md",
       ".docs/security-scan/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2374,
+      "skillDocBytes": 2516,
       "stateBytes": [
         972,
-        889,
+        922,
         632,
         973,
         1233,
         1356,
         1254,
         1118,
-        1152,
+        1251,
         1350
+      ]
+    }
+  },
+  {
+    "slug": "specflow",
+    "name": "Specflow",
+    "version": "1.1.0",
+    "schemaVersion": "2.1.0",
+    "category": "Metaprogramming & Lifecycle",
+    "description": "Reactive spec-driven development workflow inspired by github/spec-kit with three processes: build a feature from a specification, fix a bug with an approved diagnosis, and assess whether an idea deserves investment.",
+    "tags": [
+      "specflow",
+      "specflow"
+    ],
+    "strictExecution": true,
+    "featured": false,
+    "initialState": "INIT",
+    "contextKeys": [
+      "request",
+      "sdd_record",
+      "bug_record",
+      "assess_record",
+      "outcome"
+    ],
+    "defaultContext": {},
+    "tools": [],
+    "registryRepo": "Reactive-Skills/skills",
+    "skillsShInstallCmd": "npx skills add Reactive-Skills/skills --skill specflow",
+    "installCmd": "npx -y @reactive-skills/axi invoke specflow",
+    "author": "Reactive Skills Core Team",
+    "stateCount": 32,
+    "states": [
+      {
+        "name": "INIT",
+        "description": "Verify the reactive runtime before any workflow work.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "RUNTIME_READY",
+            "target": "ACTIVE"
+          },
+          {
+            "signal": "SETUP_REQUIRED",
+            "target": "ERROR"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE",
+        "description": "Owns every nonterminal process and handles cancellation and unrecoverable failure.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CANCEL",
+            "target": "CANCELLED"
+          },
+          {
+            "signal": "FAILED",
+            "target": "ERROR"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ROUTING",
+        "description": "Choose the process and record the request and slug.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SDD_SELECTED",
+            "target": "ACTIVE.SDD",
+            "guard": "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          },
+          {
+            "signal": "BUGFIX_SELECTED",
+            "target": "ACTIVE.BUGFIX",
+            "guard": "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          },
+          {
+            "signal": "ASSESS_SELECTED",
+            "target": "ACTIVE.ASSESS",
+            "guard": "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD",
+        "description": "Spec-driven development from constitution to converged implementation.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "ACTIVE.SDD.CONSTITUTION",
+        "description": "Create, amend, or skip the project constitution.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CONSTITUTION_READY",
+            "target": "ACTIVE.SDD.SPECIFY"
+          },
+          {
+            "signal": "CONSTITUTION_SKIPPED",
+            "target": "ACTIVE.SDD.SPECIFY",
+            "guard": "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.SPECIFY",
+        "description": "Write or revise the feature specification.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SPEC_DRAFTED",
+            "target": "ACTIVE.SDD.CLARIFY"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.CLARIFY",
+        "description": "Resolve high-impact ambiguity in the specification.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CLARIFIED",
+            "target": "ACTIVE.SDD.CHECKLIST",
+            "guard": "(r => Boolean(r) && Boolean(r.clarify) && ['converged','diminishing_returns','user_done'].includes(r.clarify.stop_reason) && Array.isArray(r.clarify.coverage) && r.clarify.coverage.length > 0 && r.clarify.coverage.every(i => Boolean(i) && typeof i.area === 'string' && i.area.trim().length > 0 && ['high','medium','low'].includes(i.impact) && ['clear','partial','missing','deferred'].includes(i.status) && (i.impact !== 'high' || i.status === 'clear' || (i.status === 'deferred' && typeof i.reason === 'string' && i.reason.trim().length > 0))))((payload.contextUpdates && payload.contextUpdates.sdd_record) || context.sdd_record)"
+          },
+          {
+            "signal": "CLARIFY_SKIPPED",
+            "target": "ACTIVE.SDD.CHECKLIST",
+            "guard": "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.CHECKLIST",
+        "description": "Write requirement-quality checklists.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CHECKLIST_READY",
+            "target": "ACTIVE.SDD.SPEC_REVIEW"
+          },
+          {
+            "signal": "CHECKLIST_SKIPPED",
+            "target": "ACTIVE.SDD.SPEC_REVIEW",
+            "guard": "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.SPEC_REVIEW",
+        "description": "Human approval of the specification before planning.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "USER_APPROVED",
+            "target": "ACTIVE.SDD.PLAN"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.SDD.SPECIFY"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.PLAN",
+        "description": "Write or revise the technical plan and design artifacts.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "PLAN_DRAFTED",
+            "target": "ACTIVE.SDD.PLAN_REVIEW"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.PLAN_REVIEW",
+        "description": "Human approval of the plan before tasks.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "USER_APPROVED",
+            "target": "ACTIVE.SDD.TASKS"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.SDD.PLAN"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.TASKS",
+        "description": "Break the plan into ordered, traceable tasks.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "TASKS_READY",
+            "target": "ACTIVE.SDD.ANALYZE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.ANALYZE",
+        "description": "Read-only cross-artifact consistency analysis.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "ANALYSIS_PASSED",
+            "target": "ACTIVE.SDD.IMPLEMENT"
+          },
+          {
+            "signal": "ANALYZE_SKIPPED",
+            "target": "ACTIVE.SDD.IMPLEMENT",
+            "guard": "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          },
+          {
+            "signal": "CRITICAL_ISSUES",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.IMPLEMENT",
+        "description": "Execute tasks phase by phase.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "IMPLEMENTED",
+            "target": "ACTIVE.SDD.CONVERGE"
+          },
+          {
+            "signal": "IMPLEMENT_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.SDD.CONVERGE",
+        "description": "Compare code with the artifacts and append remaining work.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "CONVERGED",
+            "target": "DONE"
+          },
+          {
+            "signal": "CONVERGE_SKIPPED",
+            "target": "DONE",
+            "guard": "typeof payload.reason === 'string' && payload.reason.trim().length > 0"
+          },
+          {
+            "signal": "GAPS_APPENDED",
+            "target": "ACTIVE.SDD.IMPLEMENT",
+            "guard": "((prev, next) => Boolean(next) && next.converge_round === ((prev && Number(prev.converge_round)) || 0) + 1 && next.converge_round <= 3)(context.sdd_record, payload.contextUpdates && payload.contextUpdates.sdd_record)"
+          },
+          {
+            "signal": "GAPS_REMAIN",
+            "target": "BLOCKED",
+            "guard": "Boolean(context.sdd_record) && Number(context.sdd_record.converge_round) >= 3"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.BUGFIX",
+        "description": "Assess, approve, fix, and test a reported bug.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "ACTIVE.BUGFIX.ASSESS",
+        "description": "Reproduce and diagnose the bug without code changes.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "ASSESSED",
+            "target": "ACTIVE.BUGFIX.ASSESSMENT_REVIEW"
+          },
+          {
+            "signal": "ASSESS_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.BUGFIX.ASSESSMENT_REVIEW",
+        "description": "Human approval of the diagnosis before any code change.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "USER_APPROVED",
+            "target": "ACTIVE.BUGFIX.FIX"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.BUGFIX.ASSESS"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.BUGFIX.FIX",
+        "description": "Apply the smallest fix for the approved root cause.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "FIXED",
+            "target": "ACTIVE.BUGFIX.TEST",
+            "guard": "((prev, next) => Boolean(next) && next.fix_attempt === ((prev && Number(prev.fix_attempt)) || 0) + 1 && next.fix_attempt <= 3)(context.bug_record, payload.contextUpdates && payload.contextUpdates.bug_record)"
+          },
+          {
+            "signal": "FIX_BLOCKED",
+            "target": "BLOCKED"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.BUGFIX.TEST",
+        "description": "Prove the fix with a regression test and the relevant suite.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "TEST_PASSED",
+            "target": "DONE"
+          },
+          {
+            "signal": "TEST_FAILED",
+            "target": "ACTIVE.BUGFIX.FIX",
+            "guard": "Boolean(context.bug_record) && Number(context.bug_record.fix_attempt) < 3 && typeof payload.failure_evidence === 'string' && payload.failure_evidence.trim().length > 0"
+          },
+          {
+            "signal": "FIX_LIMIT_REACHED",
+            "target": "BLOCKED",
+            "guard": "Boolean(context.bug_record) && Number(context.bug_record.fix_attempt) >= 3"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS",
+        "description": "Decide with evidence whether an idea deserves investment.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "ACTIVE.ASSESS.INTAKE",
+        "description": "Capture the raw idea and its context.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "INTAKE_READY",
+            "target": "ACTIVE.ASSESS.RESEARCH"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.RESEARCH",
+        "description": "Gather evidence about the problem and alternatives.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "RESEARCHED",
+            "target": "ACTIVE.ASSESS.DEFINE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.DEFINE",
+        "description": "Define the problem, users, and outcomes.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "DEFINED",
+            "target": "ACTIVE.ASSESS.SHAPE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.SHAPE",
+        "description": "Shape a bounded candidate solution.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "SHAPED",
+            "target": "ACTIVE.ASSESS.DECIDE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.DECIDE",
+        "description": "Write an evidence-backed go, clarify, or stop verdict.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "VERDICT_READY",
+            "target": "ACTIVE.ASSESS.VERDICT_REVIEW",
+            "guard": "(r => Boolean(r) && ['go','clarify','stop'].includes(r.verdict))((payload.contextUpdates && payload.contextUpdates.assess_record) || context.assess_record)"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.VERDICT_REVIEW",
+        "description": "Human review of the verdict.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "GO_ACCEPTED",
+            "target": "ACTIVE.ASSESS.HANDOFF_OFFER",
+            "guard": "Boolean(context.assess_record) && context.assess_record.verdict === 'go'"
+          },
+          {
+            "signal": "VERDICT_ACCEPTED",
+            "target": "DONE",
+            "guard": "Boolean(context.assess_record) && context.assess_record.verdict !== 'go'"
+          },
+          {
+            "signal": "USER_REVISION_REQUESTED",
+            "target": "ACTIVE.ASSESS.DECIDE"
+          }
+        ]
+      },
+      {
+        "name": "ACTIVE.ASSESS.HANDOFF_OFFER",
+        "description": "Offer to continue into specification in this run.",
+        "tools": [],
+        "transitions": [
+          {
+            "signal": "HANDOFF_ACCEPTED",
+            "target": "ACTIVE.SDD.SPECIFY",
+            "guard": "(r => Boolean(r) && typeof r.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug) && typeof r.description === 'string' && r.description.trim().length > 0)((payload.contextUpdates && payload.contextUpdates.request) || context.request)"
+          },
+          {
+            "signal": "HANDOFF_DECLINED",
+            "target": "DONE"
+          }
+        ]
+      },
+      {
+        "name": "DONE",
+        "description": "Report the completed process and its artifacts.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "BLOCKED",
+        "description": "Report what stopped the work and the evidence the user needs.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "CANCELLED",
+        "description": "Confirm the user stopped the run.",
+        "tools": [],
+        "transitions": []
+      },
+      {
+        "name": "ERROR",
+        "description": "Report runtime setup failure or an unrecoverable error.",
+        "tools": [],
+        "transitions": []
+      }
+    ],
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n    INIT --> ACTIVE : RUNTIME_READY\n    INIT --> ERROR : SETUP_REQUIRED\n    ACTIVE --> CANCELLED : CANCEL (any active state)\n    ACTIVE --> ERROR : FAILED (any active state)\n\n    state ACTIVE {\n        [*] --> ROUTING\n        ROUTING --> SDD : SDD_SELECTED [valid request]\n        ROUTING --> BUGFIX : BUGFIX_SELECTED [valid request]\n        ROUTING --> ASSESS : ASSESS_SELECTED [valid request]\n\n        state SDD {\n            [*] --> CONSTITUTION\n            CONSTITUTION --> SPECIFY : CONSTITUTION_READY\n            CONSTITUTION --> SPECIFY : CONSTITUTION_SKIPPED [reason]\n            SPECIFY --> CLARIFY : SPEC_DRAFTED\n            CLARIFY --> CHECKLIST : CLARIFIED [coverage converged]\n            CLARIFY --> CHECKLIST : CLARIFY_SKIPPED [reason]\n            CHECKLIST --> SPEC_REVIEW : CHECKLIST_READY\n            CHECKLIST --> SPEC_REVIEW : CHECKLIST_SKIPPED [reason]\n            SPEC_REVIEW --> PLAN : USER_APPROVED\n            SPEC_REVIEW --> SPECIFY : USER_REVISION_REQUESTED\n            PLAN --> PLAN_REVIEW : PLAN_DRAFTED\n            PLAN_REVIEW --> TASKS : USER_APPROVED\n            PLAN_REVIEW --> PLAN : USER_REVISION_REQUESTED\n            TASKS --> ANALYZE : TASKS_READY\n            ANALYZE --> IMPLEMENT : ANALYSIS_PASSED\n            ANALYZE --> IMPLEMENT : ANALYZE_SKIPPED [reason]\n            IMPLEMENT --> CONVERGE : IMPLEMENTED\n            CONVERGE --> IMPLEMENT : GAPS_APPENDED [round <= 3]\n        }\n\n        state BUGFIX {\n            [*] --> B_ASSESS\n            B_ASSESS --> ASSESSMENT_REVIEW : ASSESSED\n            ASSESSMENT_REVIEW --> FIX : USER_APPROVED\n            ASSESSMENT_REVIEW --> B_ASSESS : USER_REVISION_REQUESTED\n            FIX --> TEST : FIXED [attempt <= 3]\n            TEST --> FIX : TEST_FAILED [attempt < 3, evidence]\n        }\n\n        state ASSESS {\n            [*] --> INTAKE\n            INTAKE --> RESEARCH : INTAKE_READY\n            RESEARCH --> DEFINE : RESEARCHED\n            DEFINE --> SHAPE : DEFINED\n            SHAPE --> DECIDE : SHAPED\n            DECIDE --> VERDICT_REVIEW : VERDICT_READY [go, clarify or stop]\n            VERDICT_REVIEW --> DECIDE : USER_REVISION_REQUESTED\n            VERDICT_REVIEW --> HANDOFF_OFFER : GO_ACCEPTED [verdict go]\n        }\n\n        HANDOFF_OFFER --> SPECIFY : HANDOFF_ACCEPTED [valid request]\n    }\n\n    CONVERGE --> DONE : CONVERGED / CONVERGE_SKIPPED\n    CONVERGE --> BLOCKED : GAPS_REMAIN [round 3 used]\n    ANALYZE --> BLOCKED : CRITICAL_ISSUES\n    IMPLEMENT --> BLOCKED : IMPLEMENT_BLOCKED\n    TEST --> DONE : TEST_PASSED\n    TEST --> BLOCKED : FIX_LIMIT_REACHED [attempt 3]\n    FIX --> BLOCKED : FIX_BLOCKED\n    B_ASSESS --> BLOCKED : ASSESS_BLOCKED\n    VERDICT_REVIEW --> DONE : VERDICT_ACCEPTED [clarify or stop]\n    HANDOFF_OFFER --> DONE : HANDOFF_DECLINED\n    DONE --> [*]\n    BLOCKED --> [*]\n    CANCELLED --> [*]\n    ERROR --> [*]",
+    "deliverables": [
+      ".docs/specflow/{{context.request.slug}}/summary.md"
+    ],
+    "instructionBytes": {
+      "skillDocBytes": 2935,
+      "stateBytes": [
+        3016,
+        2559,
+        1794,
+        2743,
+        2885,
+        2634,
+        1904,
+        827,
+        3244,
+        1820,
+        2702,
+        2666,
+        319,
+        749,
+        391,
+        649,
+        1502,
+        3113,
+        3257,
+        4318,
+        3993,
+        3033,
+        2383,
+        2783,
+        1659,
+        1728,
+        3315,
+        2709
       ]
     }
   },
   {
     "slug": "systems-diagnosis",
     "name": "Systems Diagnosis",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.1.0",
     "category": "General",
     "description": "Diagnose recurring or surprising behavior in a system, explain it through observed patterns and structure, and develop a testable intervention.",
@@ -5699,9 +6598,9 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n\r\n    INIT --> INTAKE: RUNTIME_READY\r\n    INIT --> BYPASS_DETECTED: SETUP_REQUIRED\r\n\r\n    INTAKE --> DEFINE_BOUNDARY: INTAKE_READY [problem_statement and behavior_over_time present]\r\n    INTAKE --> INTAKE: NEED_INTAKE_DETAIL\r\n\r\n    DEFINE_BOUNDARY --> MAP_STRUCTURE: BOUNDARY_CONFIRMED [boundary, horizon, and outcome present]\r\n    DEFINE_BOUNDARY --> DEFINE_BOUNDARY: SCOPE_REVISED\r\n\r\n    MAP_STRUCTURE --> DIAGNOSE_DYNAMICS: MAP_READY [system_map present]\r\n    MAP_STRUCTURE --> MAP_STRUCTURE: MAP_NEEDS_EVIDENCE\r\n    MAP_STRUCTURE --> INTAKE: TARGET_CHANGED\r\n\r\n    DIAGNOSE_DYNAMICS --> SELECT_LEVERAGE: DYNAMICS_EXPLAINED [causal_hypotheses populated]\r\n    DIAGNOSE_DYNAMICS --> MAP_STRUCTURE: EVIDENCE_CONFLICTS\r\n\r\n    SELECT_LEVERAGE --> DESIGN_TEST: LEVERAGE_SELECTED [selected_intervention present]\r\n    SELECT_LEVERAGE --> DIAGNOSE_DYNAMICS: NO_VIABLE_OPTION\r\n\r\n    DESIGN_TEST --> SYNTHESIZE: TEST_DESIGNED [test_plan present]\r\n    DESIGN_TEST --> SELECT_LEVERAGE: TEST_UNSAFE\r\n\r\n    SYNTHESIZE --> [*]\r\n    BYPASS_DETECTED --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    INIT --> INTAKE: RUNTIME_READY\n    INIT --> BYPASS_DETECTED: SETUP_REQUIRED\n\n    INTAKE --> DEFINE_BOUNDARY: INTAKE_READY [problem_statement and behavior_over_time present]\n    INTAKE --> INTAKE: NEED_INTAKE_DETAIL\n\n    DEFINE_BOUNDARY --> MAP_STRUCTURE: BOUNDARY_CONFIRMED [boundary, horizon, and outcome present]\n    DEFINE_BOUNDARY --> DEFINE_BOUNDARY: SCOPE_REVISED\n\n    MAP_STRUCTURE --> DIAGNOSE_DYNAMICS: MAP_READY [system_map present]\n    MAP_STRUCTURE --> MAP_STRUCTURE: MAP_NEEDS_EVIDENCE\n    MAP_STRUCTURE --> INTAKE: TARGET_CHANGED\n\n    DIAGNOSE_DYNAMICS --> SELECT_LEVERAGE: DYNAMICS_EXPLAINED [causal_hypotheses populated]\n    DIAGNOSE_DYNAMICS --> MAP_STRUCTURE: EVIDENCE_CONFLICTS\n\n    SELECT_LEVERAGE --> DESIGN_TEST: LEVERAGE_SELECTED [selected_intervention present]\n    SELECT_LEVERAGE --> DIAGNOSE_DYNAMICS: NO_VIABLE_OPTION\n\n    DESIGN_TEST --> SYNTHESIZE: TEST_DESIGNED [test_plan present]\n    DESIGN_TEST --> SELECT_LEVERAGE: TEST_UNSAFE\n\n    SYNTHESIZE --> [*]\n    BYPASS_DETECTED --> [*]",
     "instructionBytes": {
-      "skillDocBytes": 1597,
+      "skillDocBytes": 1739,
       "stateBytes": [
         711,
         844,
@@ -5718,7 +6617,7 @@ export const registrySkills = [
   {
     "slug": "tdd-refactor",
     "name": "TDD Refactor",
-    "version": "2.0.4",
+    "version": "2.0.8",
     "schemaVersion": "2.1.0",
     "category": "Testing & Quality",
     "description": "Hierarchical TDD & Refactoring state machine with nested micro-cycles, regression detection, event bubbling, and live projections",
@@ -5731,12 +6630,14 @@ export const registrySkills = [
     "featured": false,
     "initialState": "INIT",
     "contextKeys": [
+      "requirement",
       "target_file",
       "test_file",
       "refactor_cycles",
       "clean_passes"
     ],
     "defaultContext": {
+      "requirement": null,
       "target_file": "src/auth.ts",
       "test_file": "tests/auth.test.ts",
       "refactor_cycles": 0,
@@ -5908,21 +6809,21 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INIT\r\n\r\n    %% Bootloader\r\n    INIT --> RED_SPEC: RUNTIME_READY\r\n    INIT --> SETUP_MCP: SETUP_REQUIRED\r\n\r\n    SETUP_MCP --> RED_SPEC: SETUP_COMPLETE [exit_code == 0]\r\n    SETUP_MCP --> ERROR: SETUP_FAILED [exit_code != 0]\r\n\r\n    %% TDD Micro-cycle\r\n    RED_SPEC --> GREEN_CODE: TEST_RAN [exit_code != 0]\r\n    GREEN_CODE --> REFACTOR: TEST_RAN [exit_code === 0]\r\n\r\n    %% Composite state: REFACTOR with nested substates\r\n    state REFACTOR {\r\n        [*] --> CLEAN_CODE\r\n        CLEAN_CODE --> PERF_AUDIT: CLEANING_DONE\r\n        PERF_AUDIT --> AUDIT_VERIFY: AUDIT_PASSED\r\n    }\r\n\r\n    %% External transitions from composite REFACTOR and substates\r\n    REFACTOR --> RED_SPEC: GLOBAL_ABORT\r\n    REFACTOR --> GREEN_CODE: TEST_RAN [exit_code != 0]\r\n    AUDIT_VERIFY --> COMPLETED: ALL_CHECKS_PASSED [exit_code === 0]\r\n    AUDIT_VERIFY --> GREEN_CODE: REGRESSION_DETECTED\r\n\r\n    %% Terminal states\r\n    COMPLETED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INIT\n\n    %% Bootloader\n    INIT --> RED_SPEC: RUNTIME_READY\n    INIT --> SETUP_MCP: SETUP_REQUIRED\n\n    SETUP_MCP --> RED_SPEC: SETUP_COMPLETE [exit_code == 0]\n    SETUP_MCP --> ERROR: SETUP_FAILED [exit_code != 0]\n\n    %% TDD Micro-cycle\n    RED_SPEC --> GREEN_CODE: TEST_RAN [exit_code != 0]\n    GREEN_CODE --> REFACTOR: TEST_RAN [exit_code === 0]\n\n    %% Composite state: REFACTOR with nested substates\n    state REFACTOR {\n        [*] --> CLEAN_CODE\n        CLEAN_CODE --> PERF_AUDIT: CLEANING_DONE\n        PERF_AUDIT --> AUDIT_VERIFY: AUDIT_PASSED\n    }\n\n    %% External transitions from composite REFACTOR and substates\n    REFACTOR --> RED_SPEC: GLOBAL_ABORT\n    REFACTOR --> GREEN_CODE: TEST_RAN [exit_code != 0]\n    AUDIT_VERIFY --> COMPLETED: ALL_CHECKS_PASSED [exit_code === 0]\n    AUDIT_VERIFY --> GREEN_CODE: REGRESSION_DETECTED\n\n    %% Terminal states\n    COMPLETED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/tdd-refactor-summary.md",
       ".docs/state-snapshot.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 929,
+      "skillDocBytes": 1107,
       "stateBytes": [
-        301,
+        382,
         404,
         257,
-        574,
+        615,
         681,
         431,
-        580,
+        785,
         553
       ]
     }
@@ -5930,7 +6831,7 @@ export const registrySkills = [
   {
     "slug": "test-coverage-gate",
     "name": "Test Coverage Gate",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "schemaVersion": "2.0.0",
     "category": "Testing & Quality",
     "description": "Test coverage quality gate that establishes a clean baseline, measures statement, branch, function, and line coverage, analyzes gaps, and blocks release below explicit thresholds.",
@@ -6122,13 +7023,13 @@ export const registrySkills = [
         "transitions": []
       }
     ],
-    "mermaidChart": "stateDiagram-v2\r\n    [*] --> INTAKE\r\n    INTAKE --> CONFIGURE: INTAKE_READY (valid intake)\r\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\r\n    CONFIGURE --> BASELINE: CONFIGURATION_READY (exit_code == 0)\r\n    CONFIGURE --> ERROR: CONFIGURATION_FAILED (invalid configuration)\r\n    BASELINE --> MEASURE: BASELINE_PASSED (exit_code == 0)\r\n    BASELINE --> ERROR: BASELINE_FAILED (exit_code != 0)\r\n    MEASURE --> ANALYZE: COVERAGE_MEASURED (report and metrics present)\r\n    MEASURE --> ERROR: MEASUREMENT_FAILED (report or metrics missing)\r\n    ANALYZE --> GATE: GAPS_ANALYZED (metrics and gaps present)\r\n    ANALYZE --> ERROR: ANALYSIS_FAILED (metrics or gaps missing)\r\n    GATE --> SUCCESS: USER_APPROVED (approved == true)\r\n    GATE --> MEASURE: USER_REQUEST_REMEDIATION (remediation_requested == true)\r\n    GATE --> BLOCKED: USER_REJECTED (rejected == true)\r\n    SUCCESS --> [*]\r\n    BLOCKED --> [*]\r\n    ERROR --> [*]",
+    "mermaidChart": "stateDiagram-v2\n    [*] --> INTAKE\n    INTAKE --> CONFIGURE: INTAKE_READY (valid intake)\n    INTAKE --> ERROR: INTAKE_INVALID (invalid intake)\n    CONFIGURE --> BASELINE: CONFIGURATION_READY (exit_code == 0)\n    CONFIGURE --> ERROR: CONFIGURATION_FAILED (invalid configuration)\n    BASELINE --> MEASURE: BASELINE_PASSED (exit_code == 0)\n    BASELINE --> ERROR: BASELINE_FAILED (exit_code != 0)\n    MEASURE --> ANALYZE: COVERAGE_MEASURED (report and metrics present)\n    MEASURE --> ERROR: MEASUREMENT_FAILED (report or metrics missing)\n    ANALYZE --> GATE: GAPS_ANALYZED (metrics and gaps present)\n    ANALYZE --> ERROR: ANALYSIS_FAILED (metrics or gaps missing)\n    GATE --> SUCCESS: USER_APPROVED (approved == true)\n    GATE --> MEASURE: USER_REQUEST_REMEDIATION (remediation_requested == true)\n    GATE --> BLOCKED: USER_REJECTED (rejected == true)\n    SUCCESS --> [*]\n    BLOCKED --> [*]\n    ERROR --> [*]",
     "deliverables": [
       ".docs/test-coverage-gate/coverage-report.md",
       ".docs/test-coverage-gate/state.json"
     ],
     "instructionBytes": {
-      "skillDocBytes": 2029,
+      "skillDocBytes": 2171,
       "stateBytes": [
         627,
         550,

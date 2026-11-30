@@ -68,11 +68,6 @@ const PRIORITY_SKILLS = {
     priorityBadge: 'Essential / Authoring',
     featuredReason: 'Core Utility: The official tool for creating, updating, and migrating reactive skills. Automatically synchronizes skill.yaml, state prompts, and STATECHART.md.',
   },
-  'jsm-workflow': {
-    featured: true,
-    priorityBadge: 'Flagship / SDLC',
-    featuredReason: 'Reactive SDLC coordinator based on the JS Mastery Engineering Workflow (https://jsmastery.com/skills), orchestrating software changes from intake through architecture, test, verify, review, and context sync with event-bubbled decision reopening.',
-  },
 };
 
 function categoryForSkill(name, rawCat) {
@@ -83,7 +78,7 @@ function categoryForSkill(name, rawCat) {
   if (name.includes('resume') || name.includes('career') || name.includes('intake')) {
     return 'Career & Automation';
   }
-  if (name.includes('manager') || name.includes('architect') || name.includes('synthesis') || name.includes('workflow') || name.includes('sdlc')) {
+  if (name.includes('manager') || name.includes('architect') || name.includes('synthesis') || name.includes('workflow') || name.includes('sdlc') || name === 'specflow') {
     return 'Metaprogramming & Lifecycle';
   }
   return 'General';
