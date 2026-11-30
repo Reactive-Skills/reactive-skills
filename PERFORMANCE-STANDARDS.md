@@ -150,6 +150,13 @@ The pre-guard check adds O(d + w) for active depth and written keys; the selecte
 Both run only when the manifest declares `readonly_context_keys` or `context_writes`; neither reads the ledger, and a refusal adds one `SIGNAL_REFUSED` append.
 Manifest validation adds O(s + t + w) over states, transitions and declared keys, within the existing P2 manifest budget.
 
+### Run ID resolution
+
+`JobManager.resolveRunId` resolves a run ID, including a run directory the event store created before its `job.json` exists, in O(1) metadata reads, P1 (<25ms).
+Only an alias falls through to the O(r) scan of the skill's run metadata.
+Engine open calls it up to six times, so before this bound a new run's open read every prior run's `job.json` six times (a CI probe measured engine open rising from 10ms to 73ms over 600 runs).
+`tests/skill-scoped-ledger.test.ts` asserts that resolving a new run directory among 30 runs reads no `job.json`.
+
 ### Protocol guard and exit check
 
 | Operation | Tier and target | Complexity and bound |

@@ -338,7 +338,15 @@ export class JobManager {
     return jobs.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
-  /** Resolve either an immutable run ID or a mutable human-readable alias. */
+  /**
+   * Resolve either an immutable run ID or a mutable human-readable alias.
+   * # Performance & Risk Budget
+   * - Tier: P1 (<25ms) for a run ID, including a run directory not yet holding job.json; alias lookup is P2
+   * - Complexity: O(1) for a run ID; O(r) metadata reads for an alias, r runs of the skill
+   * - Cyclomatic Complexity (CC): target <=10
+   * - Branch Coverage: target >=80%
+   * - CRAP Score: target <=12
+   */
   public resolveRunId(skillId: string, reference: string): string | null {
     const mappingPath = path.join(this.getSkillDir(skillId), '.legacy-run-migrations.json');
     if (fs.existsSync(mappingPath)) {
@@ -353,6 +361,9 @@ export class JobManager {
     if (direct) return direct.runId || direct.id;
     const legacy = this.getJobMetadataAt(this.getLegacyJobDir(skillId, reference));
     if (legacy) return legacy.runId || legacy.id;
+    // A run directory without job.json yet (EventStore creates it first) is that run: without this,
+    // every engine open of a new run read every other run's job.json looking for an alias.
+    if (isRunDirName(reference) && isDirectory(this.getJobDir(skillId, reference))) return reference;
 
     for (const directory of [this.getJobsDir(skillId), this.getLegacyJobsDir(skillId)]) {
       if (!fs.existsSync(directory)) continue;
@@ -469,4 +480,12 @@ export class JobManager {
       activeJobId,
     };
   }
+}
+
+function isRunDirName(reference: string): boolean {
+  return reference !== '' && reference !== '.' && reference !== '..' && path.basename(reference) === reference && !reference.includes('\\');
+}
+
+function isDirectory(dir: string): boolean {
+  try { return fs.statSync(dir).isDirectory(); } catch { return false; }
 }
