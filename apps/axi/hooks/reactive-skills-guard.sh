@@ -69,7 +69,7 @@ json_escape() { # value var
 }
 
 log() { # event detail
-  mkdir -p "$GUARD_HOME" 2>/dev/null || return 0
+  [ -d "$GUARD_HOME" ] || mkdir -p "$GUARD_HOME" 2>/dev/null || return 0 # test first: skips a fork on every logged call
   local at detail
   printf -v at '%(%Y-%m-%dT%H:%M:%S%z)T' -1
   json_escape "$2" detail
@@ -83,7 +83,7 @@ json_str() { # var json key: first string value of "key" in a small runtime-writ
 
 update_session() { # jq filter, args...
   local filter=$1; shift
-  mkdir -p "${session_file%/*}" 2>/dev/null || return 0
+  [ -d "${session_file%/*}" ] || mkdir -p "${session_file%/*}" 2>/dev/null || return 0
   jq "$@" "(. // {}) | $filter" <<<"$SESSION" >"$session_file.$$.tmp" 2>/dev/null && mv "$session_file.$$.tmp" "$session_file"
 }
 
