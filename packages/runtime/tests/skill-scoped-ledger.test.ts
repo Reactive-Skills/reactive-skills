@@ -33,6 +33,26 @@ describe('skill-scoped event ledger', () => {
     second.close();
   });
 
+  it('resolves a new run directory without job.json without reading other runs', () => {
+    const workspaceDir = tempWorkspace();
+    const manager = new JobManager(workspaceDir);
+    for (let i = 0; i < 30; i++) manager.createJob('demo', { name: `run-${i}` });
+    const fresh = createSortableId();
+    fs.mkdirSync(manager.getJobDir('demo', fresh), { recursive: true });
+
+    const reads = vi.spyOn(fs, 'readFileSync');
+    try {
+      expect(manager.resolveRunId('demo', fresh)).toBe(fresh);
+      expect(reads.mock.calls.filter(([file]) => String(file).endsWith('job.json'))).toHaveLength(0);
+    } finally {
+      reads.mockRestore();
+    }
+    // Aliases still resolve, and names that are not a single path segment never match a directory.
+    expect(manager.resolveRunId('demo', 'run-7')).toBe(manager.listJobs('demo').find(job => job.name === 'run-7')!.id);
+    expect(manager.resolveRunId('demo', '..')).toBeNull();
+    expect(manager.resolveRunId('demo', `../runs/${fresh}`)).toBeNull();
+  });
+
   it('keeps aliases separate from immutable UUID-backed run IDs', () => {
     const workspaceDir = tempWorkspace();
     const manager = new JobManager(workspaceDir);
