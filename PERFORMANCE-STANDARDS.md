@@ -157,6 +157,13 @@ Only an alias falls through to the O(r) scan of the skill's run metadata.
 Engine open calls it up to six times, so before this bound a new run's open read every prior run's `job.json` six times (a CI probe measured engine open rising from 10ms to 73ms over 600 runs).
 `tests/skill-scoped-ledger.test.ts` asserts that resolving a new run directory among 30 runs reads no `job.json`.
 
+### Event table indexes
+
+Every append writes the `events` row and each of its indexes in one transaction.
+The ledger keeps no index that another one already covers: `UNIQUE(run_id, seq)` serves run and sequence lookups, and `idx_events_type_seq` serves run and type lookups.
+Dropping the two duplicates (`idx_events_run_seq`, `idx_events_type`) cut write-ahead log bytes by 16% (1.80MB to 1.51MB per three-transition run in a local probe); older ledgers drop them on their next writable open.
+`tests/event-indexes.test.ts` asserts both stay absent and that the run and type lookups still use an index.
+
 ### Protocol guard and exit check
 
 | Operation | Tier and target | Complexity and bound |
