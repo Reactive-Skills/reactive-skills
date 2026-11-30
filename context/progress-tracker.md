@@ -395,3 +395,6 @@ The R4 workspace-binding train is assigned to v0.22.0, and the R6 sandbox opt-in
 
 Candidate verification on Node 22.23.3: both package builds, `pnpm test:all` (78 runtime test files with 1,139 tests; 41 AXI test files with 427 passing tests and one existing skip; documentation and prose gates) and the 125 site tests pass.
 `RELEASE_TAG=v0.22.0 node scripts/verify-release-tag.js` passes; no release tag was created or pushed during preparation.
+
+Protocol guard deny path: `log()` and `update_session()` now test for their folder before `mkdir -p`, so a logged deny forks only `jq` after bash starts.
+The per-call budget test times 20 warm calls after 3 untimed ones and prints p50 and p95, after it failed CI on Node 22 at 25.2ms and 28.3ms against the 25ms P1 budget.
