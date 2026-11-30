@@ -1,4 +1,13 @@
 
+## [0.23.0] - 2026-11-30
+
+- feat(runtime): context write policy with read-only keys and declared writes (#147) (3a8f1ad)
+- chore(site): add specflow and llm-eval-design to registry, feature only skill-manager (#144) (841fa5a)
+- perf(axi): skip a fork on the guard deny path and warm up its budget test (#145) (8014c33)
+- fix(site): count page views from every hostname that serves the site (#142) (17370b1)
+- feat(axi): add protocol guard hooks and verify-change exit check (#141) (f846247)
+- docs: lead READMEs with agent-first quickstart and common tasks (#140) (540c909)
+
 ## [0.22.0] - 2026-11-11
 
 - This 0.x minor release includes breaking changes; see the [release notes and upgrade checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.22.0.md).

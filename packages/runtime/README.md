@@ -2,12 +2,12 @@
 
 Reactive Skills Architecture (RSA) core runtime: FSM engine, event store, guard evaluator, projection engine, job manager, and MCP server.
 
-> 🚀 **What's New in v0.22.0:**
-> - Breaking 0.x minor release: MCP receipt `projectionsWritten` paths are workspace-relative by default; `receipt_paths: "absolute"` keeps absolute paths for one release.
-> - The telemetry broker lists jobs from every known workspace, labels each with its workspace root, and answers only local `Host` headers and allowlisted origins.
-> - Experimental runtime-executed states run mechanical states without a model turn, and generated bootloader retrieval references now require using the skill.
+> 🚀 **What's New in v0.23.0:**
+> - Context write policy: `readonly_context_keys` and `context_writes: declared` refuse signals that write read-only or undeclared context keys, before guards run.
+> - Delivery receipts, governance bundles and protocol guard modules support the AXI guard hooks and `verify-change` exit check.
+> - No breaking changes.
 >
-> [Breaking Changes and Migration Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.22.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
+> [Release Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.23.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
 
 ## Quickstart
 

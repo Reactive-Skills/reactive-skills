@@ -8,6 +8,23 @@ export const changelog = {
   href: '/docs/changelog',
   sections: [
   {
+    "id": "v0-23-0",
+    "heading": "v0.23.0 (2026-11-30)",
+    "blocks": [
+      {
+        "type": "list",
+        "items": [
+          "feat(runtime): context write policy with read-only keys and declared writes (#147)",
+          "chore(site): add specflow and llm-eval-design to registry, feature only skill-manager (#144)",
+          "perf(axi): skip a fork on the guard deny path and warm up its budget test (#145)",
+          "fix(site): count page views from every hostname that serves the site (#142)",
+          "feat(axi): add protocol guard hooks and verify-change exit check (#141)",
+          "docs: lead READMEs with agent-first quickstart and common tasks (#140)"
+        ]
+      }
+    ]
+  },
+  {
     "id": "v0-22-0",
     "heading": "v0.22.0 (2026-11-11)",
     "blocks": [
