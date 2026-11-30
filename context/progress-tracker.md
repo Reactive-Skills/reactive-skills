@@ -409,3 +409,5 @@ The CI gate asserts p50 <25ms (the P1 budget) and p95 <50ms, since CI measured p
 The ledger append scaling test compares early and late median transition time (late <2x early) instead of p95. A CI probe over 600 runs on Node 22 and 24 measured a flat 12-13ms median, while the full parallel suite pushed late p95 to 129-282ms in three failing runs.
 
 `JobManager.resolveRunId` returns a run directory that has no `job.json` yet as that run, instead of scanning every run's metadata for an alias. Engine open called the scan up to six times, so open time grew with the number of runs (10ms to 73ms over 600 runs on CI).
+
+The event ledger drops `idx_events_run_seq` and `idx_events_type`, which duplicated `UNIQUE(run_id, seq)` and `idx_events_type_seq`; write-ahead log bytes per append fell 16%, and older ledgers drop them on their next writable open.

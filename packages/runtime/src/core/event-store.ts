@@ -187,9 +187,11 @@ export class SQLiteStorageDriver {
         payload TEXT NOT NULL,
         UNIQUE(run_id, seq)
       );
-      CREATE INDEX IF NOT EXISTS idx_events_run_seq ON events(run_id, seq);
+      -- UNIQUE(run_id, seq) already indexes (run_id, seq), and idx_events_type_seq covers (run_id, type):
+      -- the duplicates only added write amplification to every append, so older ledgers drop them.
+      DROP INDEX IF EXISTS idx_events_run_seq;
       CREATE INDEX IF NOT EXISTS idx_events_ledger_seq ON events(ledger_seq);
-      CREATE INDEX IF NOT EXISTS idx_events_type ON events(run_id, type);
+      DROP INDEX IF EXISTS idx_events_type;
       CREATE INDEX IF NOT EXISTS idx_events_state ON events(run_id, state);
       CREATE INDEX IF NOT EXISTS idx_events_causation ON events(run_id, causation_id);
       CREATE UNIQUE INDEX IF NOT EXISTS idx_events_run_idempotency
