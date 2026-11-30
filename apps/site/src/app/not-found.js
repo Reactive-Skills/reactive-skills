@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 const POPULAR_SKILLS = [
-  { slug: 'jsm-workflow', name: 'JSM Workflow', badge: 'Flagship / SDLC' },
+  { slug: 'jsm-workflow', name: 'JSM Workflow', badge: 'Metaprogramming & Lifecycle' },
   { slug: 'skill-manager', name: 'Skill Manager', badge: 'Essential / Authoring' },
   { slug: 'tdd-refactor', name: 'TDD Refactor', badge: 'Testing & Quality' },
 ];
