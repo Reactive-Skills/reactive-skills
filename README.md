@@ -5,17 +5,16 @@
 [![CI](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![npm version](https://img.shields.io/npm/v/@reactive-skills/axi.svg)](https://www.npmjs.com/package/@reactive-skills/axi)
-[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.22.0)
+[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.23.0)
 
 ---
 
-> 🚀 **What's New in v0.22.0:**
-> - Breaking 0.x minor release: MCP receipt `projectionsWritten` paths are relative to the server's workspace by default, and `receipt_paths: "absolute"` keeps the previous paths for one release.
-> - Agents bind runs to a canonical workspace with `--workspace` or `WORKSPACE_DIR` and resume them from any directory; unknown named jobs are refused, and `reset` and `reset --purge` need an explicit workspace outside the selected store.
-> - The dashboard lists every known workspace, `workspaces register` records older ones, and the telemetry server answers only local `Host` headers and allowlisted origins.
-> - Experimental runtime-executed states skip the model turn for mechanical states, and bootloader retrieval is now required rather than optional.
+> 🚀 **What's New in v0.23.0:**
+> - Context write policy: `readonly_context_keys` and `context_writes: declared` with per-transition `writes` stop signals from rewriting the limits and counters guards rely on; require `context.write_policy` to adopt it.
+> - `setup --hooks` installs a protocol guard for Claude Code, Codex and Cursor, and `export-run` plus `verify-change` add a sealed exit check for governed changes.
+> - No breaking changes; skills that declare neither policy field behave as in 0.22.0.
 >
-> [Breaking Changes and Migration Notes →](docs/releases/v0.22.0.md) · [View Changelog](CHANGELOG.md)
+> [Release Notes →](docs/releases/v0.23.0.md) · [View Changelog](CHANGELOG.md)
 
 ---
 

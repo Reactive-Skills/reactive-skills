@@ -4,12 +4,12 @@ AXI-compliant CLI for Reactive Skills Architecture: state, emit, events in TOON 
 
 This is a CLI-only package with the `reactive-skills-axi` and `axi` commands; use `@reactive-skills/runtime` for the programmatic SDK.
 
-> 🚀 **What's New in v0.22.0:**
-> - Bind runs to a project with `--workspace` or `WORKSPACE_DIR`; unknown named jobs are refused, and `reset` and `reset --purge` need an explicit workspace outside the selected store.
-> - `workspaces register` and `workspaces list` record older workspaces so `dashboard` lists the jobs of every known workspace; the telemetry server answers only local `Host` headers.
-> - Review the workspace and telemetry migration notes before upgrading existing integrations.
+> 🚀 **What's New in v0.23.0:**
+> - `validate` checks the new context write policy fields and warns when a skill uses them without requiring `context.write_policy`.
+> - `setup --hooks`, `park`, `abandon` and `guard on|off|status` add a protocol guard; `export-run` and `verify-change` add a sealed exit check; `emit --view-seq` refuses stale views.
+> - No breaking changes.
 >
-> [Breaking Changes and Migration Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.22.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
+> [Release Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.23.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
 
 ## Quickstart
 
