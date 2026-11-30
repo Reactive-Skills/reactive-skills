@@ -3,6 +3,8 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import {
   createReactiveBootloaderReference,
+  CONTEXT_WRITE_POLICY_CAPABILITY,
+  hasContextWritePolicy,
   inspectGuardModuleFormat,
   SkillManifestSchema,
   SkillManifest,
@@ -418,6 +420,12 @@ export function validateSkill(skillDir: string): SkillValidationResult {
   const contractLint = lintGuardContracts(skillDir, parsed);
   errors.push(...thresholdLint.errors, ...contractLint.errors);
   warnings.push(...thresholdLint.warnings, ...contractLint.warnings);
+  const requiredCapabilities = parsed.runtime_requirements?.required_capabilities;
+  if (hasContextWritePolicy(parsed) && !(Array.isArray(requiredCapabilities) && requiredCapabilities.includes(CONTEXT_WRITE_POLICY_CAPABILITY))) {
+    warnings.push(
+      `readonly_context_keys or context_writes is declared, but runtime_requirements.required_capabilities does not include ${CONTEXT_WRITE_POLICY_CAPABILITY}; older runtimes ignore these fields and enforce no write restrictions`
+    );
+  }
 
   // 5. Deliverable Projections Check
   if (Array.isArray(parsed.deliverable_projections)) {

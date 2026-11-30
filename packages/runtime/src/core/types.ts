@@ -5,6 +5,7 @@ import { EvidenceDeclarationsSchema, type EvidenceDeclarations } from './evidenc
 import { JudgmentInputOptionsSchema, judgmentInputDeclarationErrors, usesJudgmentInputOptions, JUDGMENT_PAYLOAD_SELECTION_CAPABILITY } from './judgment-input.js';
 import type { JudgmentInputOptions, JudgmentInputInspection } from './judgment-input.js';
 import { RuntimeActionSchema, runtimeActionManifestIssues, type RuntimeAction } from './runtime-actions.js';
+import { contextWritePolicyIssues } from './context-write-policy.js';
 
 /**
  * Signal Event Schema: Immutable envelope for all events in the reactive skill bus
@@ -248,6 +249,8 @@ export interface TransitionDefinition {
   judgment?: JudgmentDefinition; // Decoupled snap-on judgment evaluation
   description?: string;
   invoke?: string;
+  /** Context keys this transition's signal may write when the manifest sets `context_writes: declared` (#146). */
+  writes?: string[];
 }
 
 export interface StateLifecycleAction {
@@ -318,6 +321,10 @@ export interface SkillManifest {
   strict_execution?: boolean;
   context_keys?: string[];
   default_context?: Record<string, any>;
+  /** Context keys signals and invoke payloads may never write; values come from default_context (#146). */
+  readonly_context_keys?: string[];
+  /** `declared`: a signal may write only the keys its transition lists in `writes` (#146). */
+  context_writes?: 'declared';
   states: Record<string, StateDefinition>;
   deliverable_projections?: DeliverableProjection[];
 }
@@ -464,6 +471,7 @@ export const TransitionSchema = z.union([
     judgment: JudgmentDefinitionSchema.optional(),
     description: z.string().optional(),
     invoke: z.string().optional(),
+    writes: z.array(z.string()).optional(),
   }).superRefine(validatePayloadContractDrift),
 ]);
 
@@ -524,6 +532,8 @@ export const SkillManifestSchema = z.object({
   strict_execution: z.boolean().optional(),
   context_keys: z.array(z.string()).optional(),
   default_context: z.record(z.any()).optional(),
+  readonly_context_keys: z.array(z.string()).optional(),
+  context_writes: z.literal('declared').optional(),
   states: z.record(StateSchema),
   deliverable_projections: z.array(z.object({
     template: z.string(),
@@ -533,7 +543,7 @@ export const SkillManifestSchema = z.object({
 }).superRefine(/**
  * Tier: P2 (< 100ms); Complexity: O(s + t), states and transitions; CRAP target <= 25 (CC <= 15, branch coverage >= 70%).
  */ (manifest, ctx) => {
-  for (const issue of runtimeActionManifestIssues(manifest as SkillManifest)) {
+  for (const issue of [...runtimeActionManifestIssues(manifest as SkillManifest), ...contextWritePolicyIssues(manifest as SkillManifest)]) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: issue.path, message: issue.message });
   }
   if (manifest.runtime_requirements?.required_capabilities?.includes(JUDGMENT_PAYLOAD_SELECTION_CAPABILITY)) return;

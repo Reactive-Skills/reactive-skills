@@ -399,3 +399,9 @@ Candidate verification on Node 22.23.3: both package builds, `pnpm test:all` (78
 Protocol guard deny path: `log()` and `update_session()` now test for their folder before `mkdir -p`, so a logged deny forks only `jq` after bash starts.
 The per-call budget test times 20 warm calls after 3 untimed ones and prints p50 and p95, after it failed CI on Node 22 at 25.2ms and 28.3ms against the 25ms P1 budget.
 The CI gate asserts p50 <25ms (the P1 budget) and p95 <50ms, since CI measured p50 11.7 to 13.9ms while shared-runner stalls pushed p95 to 28.8ms.
+
+## Context write policy (#146)
+
+- Manifests can declare `readonly_context_keys` (values only from `default_context`) and `context_writes: declared` with per-transition `writes`. Signals writing a read-only or undeclared key through a `context_keys` payload field or `contextUpdates` are refused before guards (and again for the selected transition) with `SIGNAL_REFUSED`; invoke refuses read-only keys in the initial context before registering a run; context from a parent run or invoking skill drops read-only keys.
+- Exempt: lifecycle `set_context`, runtime-action `record_as`, human-response keys and ledger replay. Validation rejects inconsistent declarations; AXI `validate` warns when the new `context.write_policy` capability is not required.
+- Rules in `docs/context-write-policy.md`; tests in `packages/runtime/tests/fsm-context-write-policy.test.ts`.
