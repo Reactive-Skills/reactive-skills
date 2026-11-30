@@ -15,9 +15,9 @@ function tempWorkspace(): string {
   return dir;
 }
 
-function p95(samples: number[]): number {
+function quantile(samples: number[], q: number): number {
   const sorted = [...samples].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)];
+  return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * q) - 1)];
 }
 
 function readSqliteIds(storeDir: string): string[] {
@@ -65,11 +65,15 @@ describe('ledger append scaling', () => {
       perRun.push(durations);
     }
 
-    const early = p95(perRun.slice(0, window).flat());
-    const late = p95(perRun.slice(-window).flat());
-    // A ratio, not absolute milliseconds, so host speed and CI noise cancel; the floor keeps a sub-ms baseline from amplifying jitter.
-    const ratio = late / Math.max(early, 2);
-    expect(ratio, `early p95 ${early.toFixed(2)}ms, late p95 ${late.toFixed(2)}ms`).toBeLessThan(3);
+    const early = perRun.slice(0, window).flat();
+    const late = perRun.slice(-window).flat();
+    const summary = `early p50 ${quantile(early, 0.5).toFixed(2)}ms p95 ${quantile(early, 0.95).toFixed(2)}ms, late p50 ${quantile(late, 0.5).toFixed(2)}ms p95 ${quantile(late, 0.95).toFixed(2)}ms`;
+    console.log(`ledger append scaling: ${summary}`);
+    // Growth with history moves the median; the p95 tail only tracks other test files contending for
+    // CPU and disk (CI measured a flat 12-13ms median over 600 runs while the full suite pushed late p95
+    // to 282ms). A ratio cancels host speed; the floor keeps a sub-ms baseline from amplifying jitter.
+    const ratio = quantile(late, 0.5) / Math.max(quantile(early, 0.5), 2);
+    expect(ratio, summary).toBeLessThan(2);
 
     // The incremental mirror still lands every SQLite event in JSONL exactly once.
     const storeDir = path.join(workspaceDir, '.reactive', 'skills', 'test-fsm');
