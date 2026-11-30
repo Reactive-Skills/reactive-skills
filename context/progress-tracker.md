@@ -395,3 +395,9 @@ The R4 workspace-binding train is assigned to v0.22.0, and the R6 sandbox opt-in
 
 Candidate verification on Node 22.23.3: both package builds, `pnpm test:all` (78 runtime test files with 1,139 tests; 41 AXI test files with 427 passing tests and one existing skip; documentation and prose gates) and the 125 site tests pass.
 `RELEASE_TAG=v0.22.0 node scripts/verify-release-tag.js` passes; no release tag was created or pushed during preparation.
+
+## Context write policy (#146)
+
+- Manifests can declare `readonly_context_keys` (values only from `default_context`) and `context_writes: declared` with per-transition `writes`. Signals writing a read-only or undeclared key through a `context_keys` payload field or `contextUpdates` are refused before guards (and again for the selected transition) with `SIGNAL_REFUSED`; invoke refuses read-only keys in the initial context before registering a run; context from a parent run or invoking skill drops read-only keys.
+- Exempt: lifecycle `set_context`, runtime-action `record_as`, human-response keys and ledger replay. Validation rejects inconsistent declarations; AXI `validate` warns when the new `context.write_policy` capability is not required.
+- Rules in `docs/context-write-policy.md`; tests in `packages/runtime/tests/fsm-context-write-policy.test.ts`.

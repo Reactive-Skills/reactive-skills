@@ -41,6 +41,7 @@ export const STATIC_RUNTIME_CAPABILITIES = [
   'runtime.accepted_update_replay',
   'evidence.local_registry',
   'evidence.reference_submission',
+  'context.write_policy',
 ] as const;
 
 export type RuntimeTransport = 'axi' | 'mcp';

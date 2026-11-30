@@ -82,6 +82,11 @@ See [judgment input selection](../../docs/specs/judgment-input-selection.md) for
 Optional authored `payload_contract` metadata describes typed transition inputs while the original guards remain enforced.
 See [payload contracts and targeted guard inspection](../../docs/payload-contracts.md) for manifest examples, inspection APIs and measured costs.
 
+### Context Write Policy
+
+A manifest that requires `context.write_policy` can mark context keys read-only and limit each transition to the keys it declares in `writes`, so guards can rely on limits and counters the agent cannot rewrite.
+See [context write policy](../../docs/context-write-policy.md) for the rules, exemptions and validation errors.
+
 ### Runtime-Executed States (Experimental)
 
 A manifest that requires `state.runtime_actions` can mark mechanical states with `runtime_action`: the runtime runs a declared command, path check, schema check or expression itself, records the result as ledger evidence and follows the declared success or failure transition without delivering the state to the model.

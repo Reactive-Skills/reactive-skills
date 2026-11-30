@@ -39,6 +39,14 @@ import {
   type RuntimeActionSummary,
 } from './runtime-actions.js';
 import { LocalRuntimeActionExecutor, type RuntimeActionExecutor } from './runtime-action-executor.js';
+import {
+  contextWriteRefusal,
+  hasContextWritePolicy,
+  readonlyKeysIn,
+  signalWrittenKeys,
+  undeclaredWrites,
+  withoutReadonlyKeys,
+} from './context-write-policy.js';
 import { writeDeliveryReceipt } from './delivery-receipt.js';
 
 export interface FSMEngineOptions {
@@ -52,6 +60,8 @@ export interface FSMEngineOptions {
   setActive?: boolean;
   parentRunId?: string;
   initialContext?: Record<string, any>;
+  /** Context handed down by an invoking skill; read-only keys of this skill are dropped from it. */
+  parentContext?: Record<string, any>;
   autoRehydrate?: boolean;
   autoRotateTerminal?: boolean;
   perfThresholds?: {
@@ -176,6 +186,10 @@ export class FSMEngine {
     this.usesInjectedStore = Boolean(options.eventStore);
     this.manifest = this.loadManifest();
     this.strictExecution = this.manifest.strict_execution === true;
+    const startingReadonly = readonlyKeysIn(this.manifest, Object.keys(options.initialContext || {}));
+    if (startingReadonly.length > 0) {
+      throw new Error(`Context key(s) ${startingReadonly.join(', ')} of skill '${this.manifest.name}' are read-only and cannot be set when a run starts; they take their values from default_context.`);
+    }
     this.turnsSinceLastSignal = 0;
     this.inBypassState = false;
     if (options.perfThresholds?.maxSliceDurationMs !== undefined) {
@@ -256,9 +270,11 @@ export class FSMEngine {
       this.jobName = this.jobManager.getJob(this.manifest.name, this.jobId)?.name;
     }
 
+    // Context inherited from a parent run or an invoking skill never overrides read-only keys (#146).
     this.context = {
       ...(this.manifest.default_context || {}),
-      ...inheritedContext,
+      ...withoutReadonlyKeys(this.manifest, inheritedContext),
+      ...withoutReadonlyKeys(this.manifest, options.parentContext || {}),
       ...(options.initialContext || {}),
     };
     this.evidenceResolver = new EvidenceResolver(this.manifest.evidence, () => this.eventStore.getEvidenceStore());
@@ -505,6 +521,37 @@ export class FSMEngine {
       }
     }
     return updates;
+  }
+
+  /**
+   * Refusal reason when a signal writes read-only keys, or, under `context_writes: declared`, keys no candidate transition declares.
+   * # Performance & Risk Budget
+   * - Tier: P0 (< 5ms)
+   * - Complexity: O(d + w), active depth and written keys
+   * - Cyclomatic Complexity (CC): target <= 6
+   * - Branch Coverage: target >= 90%
+   * - CRAP Score: target <= 10.0
+   */
+  private preGuardWriteRefusal(signalName: string, writtenKeys: readonly string[]): string | undefined {
+    if (writtenKeys.length === 0 || !hasContextWritePolicy(this.manifest)) return undefined;
+    const readonly = readonlyKeysIn(this.manifest, writtenKeys);
+    if (readonly.length > 0 || this.manifest.context_writes !== 'declared') return contextWriteRefusal(signalName, readonly, []);
+    const allowed = new Set<string>();
+    let handled = false;
+    for (let depth = this.activeStatePath.length; depth >= 1; depth--) {
+      const raw = this.getStateDefinition(this.activeStatePath.slice(0, depth))?.transitions?.[signalName];
+      if (raw === undefined) continue;
+      handled = true;
+      if (typeof raw !== 'string') for (const key of raw.writes ?? []) allowed.add(key);
+    }
+    // An unhandled signal keeps today's no-op result; its writes are discarded with the restored context.
+    return handled ? contextWriteRefusal(signalName, [], writtenKeys.filter((key) => !allowed.has(key))) : undefined;
+  }
+
+  private refuseContextWrite(signalName: string, reason: string, previousState: string, event: SignalHandlingResult['event']): SignalHandlingResult {
+    this.eventStore.append('SIGNAL_REFUSED', { signal: signalName, reason }, { state: previousState, causationId: event.id });
+    this.lastRefusalReason = reason;
+    return { transitioned: false, previousState, newState: previousState, event, deliverablesWritten: [], refusalReason: reason };
   }
 
   /**
@@ -793,7 +840,7 @@ export class FSMEngine {
           skill_id: manifest.name,
           parent_run_id: this.getEventContext().run_id,
         },
-        initialContext: this.context,
+        parentContext: this.context,
         deliveryTransport: this.deliveryTransport,
       });
       childState = childEngine.getCurrentState();
@@ -1301,6 +1348,13 @@ export class FSMEngine {
     this.turnsSinceLastSignal = 0;
     this.lastRefusalReason = undefined;
 
+    // Read-only keys and undeclared writes are refused before guards see them (#146).
+    // Runtime-action outcomes carry runtime-owned writes such as record_as; callers cannot claim that source.
+    const runtimeOutcome = this.dispatchingRuntimeOutcome && metadata.source === RUNTIME_ACTION_SOURCE;
+    const writtenKeys = runtimeOutcome ? [] : signalWrittenKeys(this.manifest.context_keys ?? [], payload);
+    const writeRefusal = this.preGuardWriteRefusal(signalName, writtenKeys);
+    if (writeRefusal) return this.refuseContextWrite(signalName, writeRefusal, previousState, event);
+
     // Guards see payload fields that match context_keys; a refused signal restores the prior context.
     const contextBeforeSignal = this.context;
     const incomingContextUpdates = this.contextKeyUpdates(payload);
@@ -1427,6 +1481,13 @@ export class FSMEngine {
         }
 
         if (isTransitioning) {
+          // The selected transition, or the one whose fallback fired, must declare every key the signal writes (#146).
+          const undeclared = this.manifest.context_writes === 'declared' ? undeclaredWrites(transDef, writtenKeys) : [];
+          if (undeclared.length > 0) {
+            this.context = contextBeforeSignal;
+            return this.refuseContextWrite(signalName, contextWriteRefusal(signalName, [], undeclared)!, previousState, event);
+          }
+
           // Auto-invoke child skill if transition declares it
           if (transDef.invoke) {
             await this.invokeSkill(transDef.invoke);

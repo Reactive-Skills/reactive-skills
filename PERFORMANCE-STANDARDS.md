@@ -143,6 +143,13 @@ Rehydration remains P2 (<100ms target), O(delta events + context patch bytes + s
 Events predating recorded patches replay only their accepted signal updates; the installed manifest cannot supply authoritative historical hook assignments.
 Ledgers written before recorded patches therefore rely on their snapshot for hook-assigned context, and a no-snapshot replay of such a ledger does not reconstruct it.
 
+### Context write policy
+
+Signal intake computes the written keys once: O(k + u), declared context keys plus `contextUpdates` keys, P0 (<5ms).
+The pre-guard check adds O(d + w) for active depth and written keys; the selected-transition check adds O(w).
+Both run only when the manifest declares `readonly_context_keys` or `context_writes`; neither reads the ledger, and a refusal adds one `SIGNAL_REFUSED` append.
+Manifest validation adds O(s + t + w) over states, transitions and declared keys, within the existing P2 manifest budget.
+
 ### Protocol guard and exit check
 
 | Operation | Tier and target | Complexity and bound |
