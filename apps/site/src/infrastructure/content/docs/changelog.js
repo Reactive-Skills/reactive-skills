@@ -8,6 +8,28 @@ export const changelog = {
   href: '/docs/changelog',
   sections: [
   {
+    "id": "v0-24-0",
+    "heading": "v0.24.0 (2026-12-30)",
+    "blocks": [
+      {
+        "type": "list",
+        "items": [
+          "fix(axi): name the skill description after init and notice an outdated chart (#161) (#169)",
+          "fix(runtime): point out context values a guard cannot find (#158) (#168)",
+          "fix(axi): show substates and guard functions in inspect, without starting a run (#160) (#167)",
+          "fix(axi): tell refused signals and errors apart from accepted ones (#166)",
+          "fix(axi): keep unnamed commands in the caller's workspace (#165)",
+          "fix(runtime): reject state targets that leave a run stuck (#164)",
+          "Delete DEPTH_TREE.md (#154)",
+          "feat(site): add expanded statechart viewer (#153)",
+          "perf(runtime): drop two event indexes that duplicate others (#152)",
+          "perf(runtime): resolve a new run directory without scanning every run (#151)",
+          "test(runtime): gate ledger append scaling on the median, not p95 (#150)"
+        ]
+      }
+    ]
+  },
+  {
     "id": "v0-23-0",
     "heading": "v0.23.0 (2026-11-30)",
     "blocks": [

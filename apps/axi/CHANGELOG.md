@@ -1,4 +1,18 @@
 
+## [0.24.0] - 2026-12-30
+
+- fix(axi): name the skill description after init and notice an outdated chart (#161) (#169) (8d38f69)
+- fix(runtime): point out context values a guard cannot find (#158) (#168) (8bef3ca)
+- fix(axi): show substates and guard functions in inspect, without starting a run (#160) (#167) (2e7bd9e)
+- fix(axi): tell refused signals and errors apart from accepted ones (#166) (5e2ff1c)
+- fix(axi): keep unnamed commands in the caller's workspace (#165) (e9f9ccd)
+- fix(runtime): reject state targets that leave a run stuck (#164) (ca5a099)
+- Delete DEPTH_TREE.md (#154) (70acd32)
+- feat(site): add expanded statechart viewer (#153) (ef54b75)
+- perf(runtime): drop two event indexes that duplicate others (#152) (d219080)
+- perf(runtime): resolve a new run directory without scanning every run (#151) (ca33396)
+- test(runtime): gate ledger append scaling on the median, not p95 (#150) (b45f052)
+
 ## [0.23.0] - 2026-11-30
 
 - feat(runtime): context write policy with read-only keys and declared writes (#147) (3a8f1ad)

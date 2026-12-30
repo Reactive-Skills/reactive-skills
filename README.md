@@ -5,16 +5,16 @@
 [![CI](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![npm version](https://img.shields.io/npm/v/@reactive-skills/axi.svg)](https://www.npmjs.com/package/@reactive-skills/axi)
-[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.23.0)
+[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.24.0)
 
 ---
 
-> 🚀 **What's New in v0.23.0:**
-> - Context write policy: `readonly_context_keys` and `context_writes: declared` with per-transition `writes` stop signals from rewriting the limits and counters guards rely on; require `context.write_policy` to adopt it.
-> - `setup --hooks` installs a protocol guard for Claude Code, Codex and Cursor, and `export-run` plus `verify-change` add a sealed exit check for governed changes.
-> - No breaking changes; skills that declare neither policy field behave as in 0.22.0.
+> 🚀 **What's New in v0.24.0:**
+> - Behavior change: CLI errors exit with 1 and refused signals with 3, instead of 0.
+> - Behavior change: `emit`, `state` and other commands that change a run stay in the current folder unless you pass `--job` or `--workspace`.
+> - `validate` rejects targets that would leave a run stuck, and warns about undeclared context names in guards and an outdated `STATECHART.md`.
 >
-> [Release Notes →](docs/releases/v0.23.0.md) · [View Changelog](CHANGELOG.md)
+> [Release Notes and Upgrade Checklist →](docs/releases/v0.24.0.md) · [View Changelog](CHANGELOG.md)
 
 ---
 
