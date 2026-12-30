@@ -151,11 +151,41 @@ describe('explicit workspace binding through the installed CLI', () => {
     expect(fs.existsSync(path.join(elsewhere, '.reactive'))).toBe(false);
   });
 
-  it('emits to a lone cataloged store from outside it but refuses reset without --workspace', () => {
+  it('refuses unnamed commands that can change a run in another folder (#157)', () => {
     const other = path.join(sandbox, 'other');
     fs.mkdirSync(other);
     run(project, ['invoke', skill]);
-    const emitted = run(other, ['emit', skill, 'ADVANCE']);
+    const before = events(project).length;
+    for (const args of [['emit', skill, 'ADVANCE'], ['state', skill], ['approve', skill], ['rebuild-sqlite', skill]]) {
+      const refused = run(other, args);
+      expect(refused.text).toContain(`No run of '${skill}' in ${fs.realpathSync(other)}`);
+      expect(refused.text).toContain(`reactive-skills-axi invoke ${skill}`);
+      expect(refused.text).toContain(`--workspace ${JSON.stringify(fs.realpathSync(project))}`);
+      expect(refused.status).not.toBe(0);
+    }
+    expect(events(project)).toHaveLength(before);
+    expect(fs.existsSync(path.join(other, '.reactive'))).toBe(false);
+    expect(run(other, ['events', '100', skill]).text).toContain('SKILL_INITIALIZED');
+  });
+
+  it('names the current folder first when several other folders hold runs (#157)', () => {
+    const [other, elsewhere] = ['other', 'elsewhere'].map((name) => path.join(sandbox, name));
+    fs.mkdirSync(other);
+    fs.mkdirSync(elsewhere);
+    run(project, ['invoke', skill]);
+    run(other, ['invoke', skill]);
+    const refused = run(elsewhere, ['emit', skill, 'ADVANCE']).text;
+    expect(refused).toContain(`No run of '${skill}' in ${fs.realpathSync(elsewhere)}`);
+    for (const root of [project, other]) {
+      expect(refused).toContain(`--workspace ${JSON.stringify(fs.realpathSync(root))}`);
+    }
+  });
+
+  it('emits to a named run from outside its store but refuses reset without --workspace', () => {
+    const other = path.join(sandbox, 'other');
+    fs.mkdirSync(other);
+    run(project, ['invoke', skill, '--job', 'shared']);
+    const emitted = run(other, ['emit', skill, 'ADVANCE', '--job', 'shared']);
     expect(emitted.text).toContain('DRAFTING');
     expect(emitted.text).toContain('caller_directory_differs');
     for (const args of [['reset', skill], ['reset', skill, '--purge']]) {

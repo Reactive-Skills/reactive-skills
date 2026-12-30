@@ -24,7 +24,10 @@ Use `--workspace` or `WORKSPACE_DIR` to select storage explicitly.
 The CLI applies the same selection to `invoke`, `state`, `emit`, `events`, `jobs`, `reset`, `evidence`, `approve`, `rebuild-sqlite`, `view`, `watch` and `dashboard`.
 With no explicit root, it considers known workspace roots and ancestor stores before opening a runtime engine.
 A store containing the caller's directory, or the caller default, wins over other known stores, and the diagnostics then report `other_workspace_stores` when other stores also hold the job.
-Another known store is selected only when the caller is inside no candidate store; a named job selects the store that holds it, and multiple candidates require `--workspace` or `WORKSPACE_DIR`.
+A job named with `--job` selects the store that holds it, from any directory, and multiple candidates require `--workspace` or `WORKSPACE_DIR`.
+Without a named job, commands that can start or change a run (`state`, `emit`, `approve`, `evidence` and `rebuild-sqlite`) use only a store that contains the caller's directory.
+When runs exist only elsewhere, these commands fail with `No run of '<skill>' in <directory>`, change nothing, and list how to start a run there or which `--workspace` to pass.
+Read-only commands without a named job can still select another known store when the caller is inside no candidate store.
 Multiple stores that all contain the caller's directory also require a workspace choice.
 `invoke` for a job that no store holds, or with no job reference, starts or resumes in the caller's store or default and never in another project's store.
 An omitted skill follows the same preference across known workspaces, or an explicit root selects it.
@@ -53,7 +56,7 @@ Competing stores still require a workspace choice for evidence operations.
 This fixes the subdirectory resume behavior reported in issue 26 for known jobs and prevents ordinary named emits from silently bootstrapping unknown runs.
 
 `reset` and `reset --purge` act only on a store that contains the caller's directory or on an explicit `--workspace` or `WORKSPACE_DIR` root.
-When the only candidate is another known store, they fail and name that store with the `--workspace` flag to pass; `state`, `events`, `jobs`, `view` and `emit` can still select it with the `caller_directory_differs` warning.
+When the only candidate is another known store, they fail and name that store with the `--workspace` flag to pass; `events`, `jobs` and `view`, and `state` or `emit` with a named job, can still select it with the `caller_directory_differs` warning.
 `reset --purge` deletes only the selected workspace's skill store.
 It does not remove another store beside the installed skill.
 

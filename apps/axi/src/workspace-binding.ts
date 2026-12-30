@@ -252,9 +252,12 @@ function checkRecordedRoot(root: string, skill: string, reference?: string): boo
   return Boolean(job);
 }
 
+/** Commands that can start or change a run; without a named job they never leave the caller's folder (#157). */
+const RUN_CHANGING_COMMANDS = new Set(['state', 'emit', 'approve', 'evidence', 'rebuild-sqlite']);
+
 /**
  * Choose one store before booting an engine. The caller's own store wins; other stores are
- * used only for an existing job; new runs never start in another project's store.
+ * used only for a named job or a read-only command; new runs never start in another project's store.
  * # Performance & Risk Budget
  * - Tier: P2 (<100ms target on local filesystem)
  * - Complexity: O(w * j + d), known workspaces, metadata alias lookup and caller depth
@@ -262,10 +265,17 @@ function checkRecordedRoot(root: string, skill: string, reference?: string): boo
  * - Branch Coverage: target >=70%
  * - CRAP Score: target <=25
  */
-function selectRoot(command: string, skill: string, reference: string | undefined, fallback: string, legacyRoot: string): { root: string; source: string; warning?: string } {
+function selectRoot(command: string, skill: string, target: { skill?: string; job?: string }, fallback: string, legacyRoot: string): { root: string; source: string; warning?: string } {
+  const reference = target.job;
   const stores = candidateRoots(fallback, legacyRoot).filter(root => fs.existsSync(new JobManager(root).getSkillDir(skill)));
   const matches = reference ? stores.filter(root => checkRecordedRoot(root, skill, reference)) : command === 'invoke' ? [] : stores;
   const localMatches = matches.filter(root => isCallerRoot(root, fallback));
+  if (!reference && RUN_CHANGING_COMMANDS.has(command) && matches.length && !localMatches.length) {
+    throw new AxiError(`No run of '${skill}' in ${canonicalRoot(process.cwd())}`, 'NOT_FOUND', [
+      `Run \`reactive-skills-axi invoke ${target.skill}\` to start one here`,
+      ...matches.map(root => `Pass --workspace ${JSON.stringify(root)} to use the run there`),
+    ]);
+  }
   const choices = localMatches.length ? localMatches : matches.length ? matches : stores.filter(root => isCallerRoot(root, fallback));
   if (choices.length > 1) {
     throw new AxiError(`Ambiguous workspace for '${skill}'${reference ? ` job '${reference}'` : ''}`, 'VALIDATION_ERROR', choices.map(root => `Pass --workspace ${JSON.stringify(root)}`));
@@ -299,7 +309,7 @@ export async function withWorkspaceBinding(command: string, args: string[], run:
   const fallback = resolveWorkspaceDir(skillPath);
   const binding = explicitRoot
     ? { root: explicitRoot, source: selected.source }
-    : selectRoot(command, skill, target.job, fallback, path.dirname(skillPath));
+    : selectRoot(command, skill, target, fallback, path.dirname(skillPath));
   if (!explicitRoot && command === 'reset' && !isCallerRoot(binding.root, fallback)) {
     throw new AxiError(`Refusing to reset '${skill}' in ${binding.root}, which does not contain the caller's directory`, 'VALIDATION_ERROR', [`Pass --workspace ${JSON.stringify(binding.root)}`]);
   }
