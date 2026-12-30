@@ -367,4 +367,30 @@ states:
       'State "LIST" transition on "UNRELATED" guard reads context.budget, which skill.yaml does not declare; add it to context_keys or default_context',
     ]);
   });
+
+  it('warns when STATECHART.md does not name a state or signal (#161)', () => {
+    const skillDir = path.join(tmpDir, 'skills', 'charted');
+    fs.mkdirSync(skillDir, { recursive: true });
+    const manifest = (extra = '') => fs.writeFileSync(path.join(skillDir, 'skill.yaml'), `schema_version: 2.1.0
+name: charted
+description: Statechart fixture
+initial_state: START
+states:
+  START:
+    transitions:
+      FINISH: DONE
+${extra}  DONE: {}
+  BYPASS_DETECTED: {}
+`);
+    const chartWarnings = () => validateSkill(skillDir).warnings.filter((warning) => warning.includes('STATECHART.md'));
+
+    manifest();
+    expect(chartWarnings()).toEqual([]);
+
+    fs.writeFileSync(path.join(skillDir, 'STATECHART.md'), 'stateDiagram-v2\n  [*]-->START\n  START-->DONE:FINISH\n');
+    expect(chartWarnings()).toEqual([]);
+
+    manifest('      PAUSE: REVIEW.WAIT\n  REVIEW:\n    initial_substate: WAIT\n    substates:\n      WAIT: {}\n');
+    expect(chartWarnings()).toEqual(['STATECHART.md does not mention REVIEW, WAIT, PAUSE from skill.yaml; update the chart']);
+  });
 });

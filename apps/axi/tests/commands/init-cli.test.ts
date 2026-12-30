@@ -57,6 +57,15 @@ it('still scaffolds a valid named skill through the compiled CLI', () => {
     const validation = run(workspace, 'validate', skill);
     expect(validation.status, validation.stderr).toBe(0);
     expect(validation.stdout).toContain('status: valid');
+    expect(validation.stdout).not.toContain('STATECHART.md');
+  });
+});
+
+it('names the description agents read as the first next step (#161)', () => {
+  inWorkspace(workspace => {
+    const help = run(workspace, 'init', 'next-steps').stdout.split('help[')[1];
+    expect(help.split('\n')[1]).toContain('Edit the description in skills/next-steps/SKILL.md');
+    expect(help).toContain('skills/next-steps/STATECHART.md');
   });
 });
 
