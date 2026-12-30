@@ -21,6 +21,7 @@ An unknown signal gets a reason, and the help after a signal fits its outcome.
 | `apps/axi/tests/commands/emit-outcome.test.ts` | New tests with the built CLI |
 | `apps/axi/README.md` | Exit code table |
 | `packages/runtime/scripts/transport-benchmark/axi.ts` | Expects exit code 3 for its refused signal and 1 for its missing skill |
+| `packages/runtime/scripts/transport-benchmark/fixtures/expected-bytes.json` | The refusal output is 665 bytes instead of 808, because its help is shorter |
 | `packages/runtime/tests/transport-benchmark-axi-failures.test.ts`, `research/adherence/tests/harness.test.ts` | No longer assume that every command exits with 0 |
 
 ## Pre-fix Failure Evidence

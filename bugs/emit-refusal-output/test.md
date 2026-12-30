@@ -13,7 +13,7 @@
 | `emit`, signal argument and CLI tests | pass |
 | Full AXI suite on Windows | 66 failures, against 67 on unmodified `main`. Two of them were not in the `main` run; both pass when run alone. |
 
-The first CI run failed in the transport benchmark, because it did not expect exit code 3. It now checks the expected code of each step.
+The first two CI runs failed in the transport benchmark. It did not expect exit code 3, and its recorded size of the refusal output was out of date. It now checks the expected code of each step.
 
 ## Residual Risks
 
