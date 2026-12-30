@@ -336,4 +336,35 @@ states:
     expect(output).toContain('All 2 reactive skill(s) validated successfully');
     expect(process.exitCode).toBe(0);
   });
+
+  it('warns when a guard reads a context name the skill never declares (#158)', () => {
+    const skillDir = path.join(tmpDir, 'skills', 'context-names');
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, 'skill.yaml'), `schema_version: 2.1.0
+name: context-names
+description: Context name fixture
+initial_state: LIST
+context_keys: [listed]
+default_context: { limit: 3 }
+states:
+  LIST:
+    on_enter:
+      - set_context: { entered: true }
+    transitions:
+      TYPO: { target: DONE, guard: payload.covered === context.lsited }
+      UNRELATED: { target: DONE, guard: context.budget > 1 }
+      DECLARED: { target: DONE, guard: context.listed && context.limit && context.entered && context?.written && context.user_choice }
+      REPORTED: { target: DONE, guard: Boolean(payload.contextUpdates.reported) }
+      REPORTED_LATER: { target: DONE, guard: context.reported === true, writes: [written] }
+      QUOTED: { target: DONE, guard: "payload.text !== 'context.quoted' && context.hasOwnProperty('listed')" }
+  DONE: {}
+`);
+
+    const found = validateSkill(skillDir).warnings.filter((warning) => warning.includes('does not declare'));
+
+    expect(found).toEqual([
+      'State "LIST" transition on "TYPO" guard reads context.lsited, which skill.yaml does not declare; did you mean context.listed? Otherwise add it to context_keys or default_context',
+      'State "LIST" transition on "UNRELATED" guard reads context.budget, which skill.yaml does not declare; add it to context_keys or default_context',
+    ]);
+  });
 });
