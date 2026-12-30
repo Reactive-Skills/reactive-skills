@@ -2,12 +2,12 @@
 
 Reactive Skills Architecture (RSA) core runtime: FSM engine, event store, guard evaluator, projection engine, job manager, and MCP server.
 
-> 🚀 **What's New in v0.23.0:**
-> - Context write policy: `readonly_context_keys` and `context_writes: declared` refuse signals that write read-only or undeclared context keys, before guards run.
-> - Delivery receipts, governance bundles and protocol guard modules support the AXI guard hooks and `verify-change` exit check.
-> - No breaking changes.
+> 🚀 **What's New in v0.24.0:**
+> - The engine refuses a transition to an unknown state, and the run stays where it was.
+> - A refusal from an inline guard names the context values that were missing.
+> - New runs start faster in projects with many earlier runs.
 >
-> [Release Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.23.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
+> [Release Notes and Upgrade Checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
 
 ## Quickstart
 
