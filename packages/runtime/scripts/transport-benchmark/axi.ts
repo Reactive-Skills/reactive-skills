@@ -32,7 +32,9 @@ export function measureAxi(workspace: string) {
       cwd: workspace, env: { ...process.env, WORKSPACE_DIR: workspace }, encoding: 'utf8', timeout: 30_000,
     });
     const duration = performance.now() - start;
-    if (result.error || result.status !== 0) throw result.error ?? new Error(`AXI process failed: ${result.status}: ${result.stderr}`);
+    // emit exits with 3 when a guard refuses, and a missing skill is an error (#159).
+    const expectedStatus = label === 'guard_refusal' ? 3 : label === 'failure' ? 1 : 0;
+    if (result.error || result.status !== expectedStatus) throw result.error ?? new Error(`AXI process failed: ${result.status}: ${result.stderr}`);
     if (label !== 'failure' && /^error:/m.test(result.stdout)) throw new Error(`AXI command failed: ${result.stdout}`);
     if (label === 'failure' && !/^error:/m.test(result.stdout)) throw new Error('AXI missing-skill path did not fail');
     const stdout = normalizeText(result.stdout, [workspace]);

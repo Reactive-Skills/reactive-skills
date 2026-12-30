@@ -20,6 +20,8 @@ An unknown signal gets a reason, and the help after a signal fits its outcome.
 | `apps/axi/src/suggestions.ts` | Help after a refusal and after a replay |
 | `apps/axi/tests/commands/emit-outcome.test.ts` | New tests with the built CLI |
 | `apps/axi/README.md` | Exit code table |
+| `packages/runtime/scripts/transport-benchmark/axi.ts` | Expects exit code 3 for its refused signal and 1 for its missing skill |
+| `packages/runtime/tests/transport-benchmark-axi-failures.test.ts`, `research/adherence/tests/harness.test.ts` | No longer assume that every command exits with 0 |
 
 ## Pre-fix Failure Evidence
 
@@ -27,7 +29,7 @@ All 6 new tests failed before the fix.
 
 ## Deviations from Assessment
 
-- None.
+- The transport benchmark and the research harness also run the CLI and stopped on any nonzero exit code. The assessment missed them. CI found the first.
 
 ## Follow-ups
 

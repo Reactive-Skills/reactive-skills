@@ -23,7 +23,7 @@ describe('transport benchmark AXI failure paths', () => {
   });
 
   it('rejects a missing-skill row that does not report an error', () => {
-    spawn.mockReturnValue(output(0, 'state: INIT\n'));
+    for (const status of [0, 0, 0, 3, 0, 0, 0, 0, 1]) spawn.mockReturnValueOnce(output(status, 'state: INIT\n'));
     expect(() => measureAxi('/workspace')).toThrow('AXI missing-skill path did not fail');
     expect(spawn).toHaveBeenCalledTimes(9);
   });

@@ -13,6 +13,9 @@
 | `emit`, signal argument and CLI tests | pass |
 | Full AXI suite on Windows | 66 failures, against 67 on unmodified `main`. Two of them were not in the `main` run; both pass when run alone. |
 
+The first CI run failed in the transport benchmark, because it did not expect exit code 3. It now checks the expected code of each step.
+
 ## Residual Risks
 
+- The research harness test is not part of CI and needs a Unix shell, so its change was not run.
 - Scripts that stop on a failing command now also stop on errors and refusals.
