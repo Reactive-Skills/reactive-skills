@@ -228,7 +228,27 @@ function findSkillsInDir(dir: string): string[] {
 }
 
 /**
+ * Name the full path when an unknown target is a substate's short name.
+ * # Performance & Risk Budget
+ * - Tier: P0 (<5ms target)
+ * - Complexity: O(s), declared states
+ * - Cyclomatic Complexity (CC): target <=3
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=10
+ */
+function fullNameHint(stateNames: Set<string>, target: string): string {
+  const matches = [...stateNames].filter((name) => name.endsWith(`.${target}`));
+  return matches.length > 0 ? `; use the full name ${matches.map((name) => `"${name}"`).join(' or ')}` : '';
+}
+
+/**
  * Validate an individual reactive skill directory
+ * # Performance & Risk Budget
+ * - Tier: P2 (<100ms target per skill)
+ * - Complexity: O(b + s + t + u * s), manifest and referenced file bytes, states, transitions and unknown targets
+ * - Cyclomatic Complexity (CC): existing orchestration retained
+ * - Branch Coverage: target >=80%
+ * - CRAP Score: target <=30
  */
 export function validateSkill(skillDir: string): SkillValidationResult {
   const errors: string[] = [];
@@ -325,7 +345,6 @@ export function validateSkill(skillDir: string): SkillValidationResult {
     for (const [sName, sDef] of Object.entries(statesObj)) {
       const fullName = prefix ? `${prefix}.${sName}` : sName;
       allStateNames.add(fullName);
-      allStateNames.add(sName);
       stateCount++;
 
       if (sDef && typeof sDef === 'object') {
@@ -348,6 +367,10 @@ export function validateSkill(skillDir: string): SkillValidationResult {
           if (sDef.initial_substate && !sDef.substates[sDef.initial_substate]) {
             errors.push(`State "${fullName}" initial_substate "${sDef.initial_substate}" not found in substates`);
           }
+          const substateNames = Object.keys(sDef.substates);
+          if (!sDef.initial_substate && substateNames.length > 0) {
+            errors.push(`State "${fullName}" has substates but no initial_substate; set it to one of: ${substateNames.join(', ')}`);
+          }
           registerStates(sDef.substates, fullName);
         }
       }
@@ -359,8 +382,9 @@ export function validateSkill(skillDir: string): SkillValidationResult {
   }
 
   // 3. Initial State Check
-  if (parsed.initial_state && !allStateNames.has(parsed.initial_state)) {
-    errors.push(`initial_state "${parsed.initial_state}" is not defined in states`);
+  if (parsed.initial_state && !Object.hasOwn(parsed.states ?? {}, parsed.initial_state)) {
+    const isSubstate = allStateNames.has(parsed.initial_state) || fullNameHint(allStateNames, parsed.initial_state) !== '';
+    errors.push(`initial_state "${parsed.initial_state}" ${isSubstate ? 'must be a top-level state' : 'is not defined in states'}`);
   }
 
   // 4. Transition Targets & Guard Syntax Check
@@ -381,12 +405,12 @@ export function validateSkill(skillDir: string): SkillValidationResult {
           if (!target) {
             errors.push(`State "${fullName}" transition on signal "${signal}" has no target state`);
           } else if (!allStateNames.has(target)) {
-            errors.push(`State "${fullName}" transition on signal "${signal}" targets unknown state "${target}"`);
+            errors.push(`State "${fullName}" transition on signal "${signal}" targets unknown state "${target}"${fullNameHint(allStateNames, target)}`);
           }
 
           const escalateTarget = typeof trans === 'object' ? (trans as any)?.judgment?.escalate?.target : undefined;
           if (typeof escalateTarget === 'string' && !allStateNames.has(escalateTarget)) {
-            errors.push(`State "${fullName}" transition on "${signal}" judgment escalates to unknown state "${escalateTarget}"`);
+            errors.push(`State "${fullName}" transition on "${signal}" judgment escalates to unknown state "${escalateTarget}"${fullNameHint(allStateNames, escalateTarget)}`);
           }
 
           const guardFunction = typeof trans === 'object' ? (trans as any)?.guardFunction : undefined;

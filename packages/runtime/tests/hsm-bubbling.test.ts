@@ -158,4 +158,27 @@ states:
     expect(res2.transitioned).toBe(true);
     expect(engine.getCurrentState()).toBe('COMPLETED');
   });
+
+  it('refuses a transition to an unknown state and keeps the run usable (#156)', async () => {
+    const skillDir = fs.mkdtempSync(path.join(workspaceDir, 'unknown-target-'));
+    const manifest = fs.readFileSync(path.join(tempSkillDir, 'skill.yaml'), 'utf8')
+      .replace('context:\n', 'context_keys: [note]\ncontext:\n')
+      .replace('          TASK_A_DONE:', '          SHORT_NAME:\n            target: "TASK_B"\n          TASK_A_DONE:');
+    fs.writeFileSync(path.join(skillDir, 'skill.yaml'), manifest, 'utf8');
+    const eventStore = new EventStore({ inMemory: true });
+    const engine = new FSMEngine({ skillDir, workspaceDir, eventStore });
+    await engine.handleSignal('START_WORK');
+    const transitions = eventStore.query({ type: 'STATE_TRANSITION' }).length;
+
+    const refused = await engine.handleSignal('SHORT_NAME', { note: 'discarded' });
+    expect(refused.transitioned).toBe(false);
+    expect(refused.newState).toBe('ACTIVE_WORK.TASK_A');
+    expect(refused.refusalReason).toContain('unknown state "TASK_B"');
+    expect(engine.getCurrentState()).toBe('ACTIVE_WORK.TASK_A');
+    expect(engine.getContext().note).toBeUndefined();
+    expect(eventStore.query({ type: 'STATE_TRANSITION' })).toHaveLength(transitions);
+    expect(eventStore.query({ type: 'SIGNAL_REFUSED' })).toHaveLength(1);
+
+    expect((await engine.handleSignal('TASK_A_DONE')).newState).toBe('ACTIVE_WORK.TASK_B');
+  });
 });
