@@ -548,7 +548,7 @@ export class FSMEngine {
     return handled ? contextWriteRefusal(signalName, [], writtenKeys.filter((key) => !allowed.has(key))) : undefined;
   }
 
-  private refuseContextWrite(signalName: string, reason: string, previousState: string, event: SignalHandlingResult['event']): SignalHandlingResult {
+  private refuseSignal(signalName: string, reason: string, previousState: string, event: SignalHandlingResult['event']): SignalHandlingResult {
     this.eventStore.append('SIGNAL_REFUSED', { signal: signalName, reason }, { state: previousState, causationId: event.id });
     this.lastRefusalReason = reason;
     return { transitioned: false, previousState, newState: previousState, event, deliverablesWritten: [], refusalReason: reason };
@@ -1353,7 +1353,7 @@ export class FSMEngine {
     const runtimeOutcome = this.dispatchingRuntimeOutcome && metadata.source === RUNTIME_ACTION_SOURCE;
     const writtenKeys = runtimeOutcome ? [] : signalWrittenKeys(this.manifest.context_keys ?? [], payload);
     const writeRefusal = this.preGuardWriteRefusal(signalName, writtenKeys);
-    if (writeRefusal) return this.refuseContextWrite(signalName, writeRefusal, previousState, event);
+    if (writeRefusal) return this.refuseSignal(signalName, writeRefusal, previousState, event);
 
     // Guards see payload fields that match context_keys; a refused signal restores the prior context.
     const contextBeforeSignal = this.context;
@@ -1481,11 +1481,18 @@ export class FSMEngine {
         }
 
         if (isTransitioning) {
+          // Refused before a child skill starts or the transition is recorded, so the run stays in a state that exists (#156).
+          if (!this.getStateDefinition(effectiveTarget.split('.'))) {
+            this.context = contextBeforeSignal;
+            const reason = `Signal '${signalName}' refused: ${testPath.join('.')} targets unknown state "${effectiveTarget}". Fix the target in skill.yaml; a substate needs its full name, such as PARENT.CHILD.`;
+            return this.refuseSignal(signalName, reason, previousState, event);
+          }
+
           // The selected transition, or the one whose fallback fired, must declare every key the signal writes (#146).
           const undeclared = this.manifest.context_writes === 'declared' ? undeclaredWrites(transDef, writtenKeys) : [];
           if (undeclared.length > 0) {
             this.context = contextBeforeSignal;
-            return this.refuseContextWrite(signalName, contextWriteRefusal(signalName, [], undeclared)!, previousState, event);
+            return this.refuseSignal(signalName, contextWriteRefusal(signalName, [], undeclared)!, previousState, event);
           }
 
           // Auto-invoke child skill if transition declares it
