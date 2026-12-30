@@ -5,6 +5,8 @@ export interface SuggestionContext {
   jobId?: string;
   currentState?: string;
   isEmpty?: boolean;
+  /** How an emit ended when it did not move the run. */
+  outcome?: 'refused' | 'replayed';
   id?: string;
 }
 
@@ -118,6 +120,15 @@ export function getSuggestions(ctx: SuggestionContext): string[] {
 
     case 'emit':
       if (action === 'signal' && skillName) {
+        if (ctx.outcome) {
+          return [
+            ctx.outcome === 'refused'
+              ? 'The state has not changed. Follow `refusal_reason` before you emit again'
+              : 'This submission was already accepted, so nothing changed now',
+            'Run `reactive-skills-axi state ' + skillName + jobFlag + '` to see the current prompt',
+            'Run `reactive-skills-axi events` to view the event history',
+          ];
+        }
         return [
           'Read the new state prompt above and execute the next phase tasks',
           'Run `reactive-skills-axi emit ' + skillName + ' <signal>' + jobFlag + '` to continue advancing',

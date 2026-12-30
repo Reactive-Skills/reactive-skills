@@ -1,4 +1,5 @@
 import { encode } from '@toon-format/toon';
+import { exitCodeForError, type ErrorCode } from './errors.js';
 
 export type FieldDef =
   | { type: 'field'; key: string; as?: string }
@@ -85,7 +86,17 @@ export function renderHelp(lines: string[]): string {
   return `help[${lines.length}]:\n${formatted}`;
 }
 
+/**
+ * Render an error and set the process exit code, because most commands return the text instead of throwing (#159).
+ * # Performance & Risk Budget
+ * - Tier: P0 (<5ms target)
+ * - Complexity: O(suggestions)
+ * - Cyclomatic Complexity (CC): target <=5
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=10
+ */
 export function renderError(message: string, code: string, suggestions?: string[]): string {
+  process.exitCode = exitCodeForError(code as ErrorCode);
   const parts: string[] = [];
   parts.push(`error: ${message}`);
   parts.push(`code: ${code}`);

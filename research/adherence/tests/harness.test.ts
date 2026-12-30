@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -67,7 +67,7 @@ test('ship-bugfix guards check evidence and name the next step', { skip: !fs.exi
   try {
     const { pathPrefix } = prepareWorkspace(ws, 'workflow', 'reactive');
     const env = { ...process.env, PATH: `${pathPrefix}${path.delimiter}${process.env.PATH}`, NODE_NO_WARNINGS: '1' };
-    const axi = (...args: string[]) => execFileSync('reactive-skills-axi', args, { cwd: ws, env, encoding: 'utf8' });
+    const axi = (...args: string[]) => spawnSync('reactive-skills-axi', args, { cwd: ws, env, encoding: 'utf8' }).stdout;
     axi('invoke', 'ship-bugfix');
     assert.match(axi('emit', 'ship-bugfix', 'FIX_VERIFIED'), /out of order: the run is in TRIAGE\. Next: write \.work\/triage\.md/);
     assert.match(axi('emit', 'ship-bugfix', 'TRIAGE_DONE'), /does not exist/);

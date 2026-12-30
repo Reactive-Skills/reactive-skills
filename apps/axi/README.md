@@ -153,6 +153,15 @@ reactive-skills-axi state <skill>
 axi emit <skill> <signal>
 ```
 
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The command worked. For `emit`, the run accepted the signal, now or in an earlier submission with the same `--idempotency-key`. |
+| `1` | Error, or a failed check such as `validate`. |
+| `2` | Wrong usage, such as an unknown command. For `vet`, the check could not run. |
+| `3` | `emit` only: the run did not accept the signal and its state has not changed. `refusal_reason` says why. |
+
 ### Commands
 
 #### init
@@ -550,7 +559,7 @@ This CLI follows the [AXI (Agent eXperience Interface)](https://axi.md) principl
 
 - **Content-first**: Running with no arguments shows live data, not help text
 - **TOON output**: Compact, line-oriented format for agent consumption
-- **Structured errors**: Clean exit codes (0=success, 1=error, 2=unknown flag)
+- **Structured errors**: Clean exit codes (see [Exit codes](#exit-codes))
 - **Contextual suggestions**: Next-step hints after every output
 - **Minimal schemas**: 3-4 fields per list item by default
 
