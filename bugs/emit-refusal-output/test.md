@@ -1,0 +1,18 @@
+# Test: emit-refusal-output
+
+- **Slug:** emit-refusal-output
+- **Date:** 2026-12-30
+- **Attempt:** 1
+- **Result:** verified locally; merged only after CI passes on Node 22 and 24
+
+## Checks Performed
+
+| Check | Result |
+| --- | --- |
+| New tests with the built CLI, `emit-outcome.test.ts` | 6 of 6 pass |
+| `emit`, signal argument and CLI tests | pass |
+| Full AXI suite on Windows | 66 failures, against 67 on unmodified `main`. Two of them were not in the `main` run; both pass when run alone. |
+
+## Residual Risks
+
+- Scripts that stop on a failing command now also stop on errors and refusals.

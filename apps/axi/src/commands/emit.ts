@@ -1,7 +1,7 @@
 import { extractStateOutput } from '../state-view-output.js';
 import fs from 'node:fs';
 import { EvidenceBindingsSchema, FSMEngine, createStateView, inlineEvidenceBindings, submitEvidenceSignal, type EvidenceBindings, type EvidenceReceipt } from '@reactive-skills/runtime';
-import { AxiError, storeOpenError } from '../errors.js';
+import { AxiError, REFUSED_EXIT_CODE, storeOpenError } from '../errors.js';
 import { renderError, renderHelp, renderOutput, renderDetail } from '../toon.js';
 import { getSuggestions } from '../suggestions.js';
 import { extractJobFlag, resolveWorkspaceDir, resolveSkillPath } from '../args.js';
@@ -120,6 +120,37 @@ function parseSignalArgs(positionals: string[], flagPayload?: string) {
   return { eventId, signalName, payloadArgStr };
 }
 
+type SignalResult = Awaited<ReturnType<FSMEngine['handleSignal']>>;
+
+/**
+ * Name the outcome of a signal that did not move the run, and give a reason when the engine has none (#159).
+ * # Performance & Risk Budget
+ * - Tier: P1 (<25ms target, one indexed event query on replay)
+ * - Complexity: O(h + t + k), state depth, declared signals and records caused by the signal
+ * - Cyclomatic Complexity (CC): target <=10
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=15
+ */
+function explainResult(engine: FSMEngine, result: SignalResult, signalName: string): { result: SignalResult; outcome?: 'refused' | 'replayed' } {
+  if (result.transitioned) return { result };
+  if (result.refusalReason) return { result, outcome: 'refused' };
+  // A replay reports transitioned: false also when the signal was accepted the first time.
+  if (result.replayed && engine.getEventStore().query({ causationId: result.event.id }).some((event) => event.type === 'STATE_TRANSITION')) {
+    return { result, outcome: 'replayed' };
+  }
+
+  const activePath = engine.getActiveStatePath();
+  const accepted = new Set<string>();
+  for (let depth = activePath.length; depth >= 1; depth--) {
+    Object.keys(engine.getStateDefinition(activePath.slice(0, depth))?.transitions ?? {}).forEach((signal) => accepted.add(signal));
+  }
+  const choices = accepted.size ? `accepted signals: ${[...accepted].join(', ')}` : 'this state accepts no signals';
+  return {
+    result: { ...result, refusalReason: `Signal '${signalName}' is not accepted in ${activePath.join('.')}; ${choices}` },
+    outcome: 'refused',
+  };
+}
+
 /**
  * Render signal results and compact evidence receipts with the existing continuation prompt.
  * # Performance & Risk Budget
@@ -130,7 +161,7 @@ function parseSignalArgs(positionals: string[], flagPayload?: string) {
  * - CRAP Score: target <=25
  */
 function renderEmitOutput(
-  engine: FSMEngine, result: Awaited<ReturnType<FSMEngine['handleSignal']>>, skillName: string, signalName: string,
+  engine: FSMEngine, { result, outcome }: ReturnType<typeof explainResult>, skillName: string, signalName: string,
   jobId?: string, evidence?: Record<string, EvidenceReceipt>,
 ): string {
   const lines: string[] = [];
@@ -183,6 +214,7 @@ function renderEmitOutput(
     skillName,
     jobId: effectiveAlias,
     currentState: result.newState,
+    outcome,
   });
   lines.push(renderHelp(suggestions));
 
@@ -286,7 +318,9 @@ export async function emitCommand(args: string[]): Promise<string> {
       const submission = automatic ? await submitEvidenceSignal(engine, signalName, automatic.payload, automatic.bindings, metadata)
         : bindings === undefined ? undefined
         : await submitEvidenceSignal(engine, signalName, payload, bindings, metadata);
-      const result = submission?.result ?? await engine.handleSignal(signalName, payload, metadata);
+      const explained = explainResult(engine, submission?.result ?? await engine.handleSignal(signalName, payload, metadata), signalName);
+      const { result, outcome } = explained;
+      if (outcome === 'refused') process.exitCode = REFUSED_EXIT_CODE;
       if (selected.output === 'compact-v1') {
         return JSON.stringify({
           transitioned: result.transitioned,
@@ -298,7 +332,7 @@ export async function emitCommand(args: string[]): Promise<string> {
         });
       }
 
-      return renderEmitOutput(engine, result, skillName, signalName, jobId, automatic ? undefined : submission?.evidence);
+      return renderEmitOutput(engine, explained, skillName, signalName, jobId, automatic ? undefined : submission?.evidence);
     } finally {
       engine.close?.();
     }

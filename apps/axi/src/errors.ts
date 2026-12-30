@@ -22,6 +22,9 @@ export class AxiError extends Error {
   }
 }
 
+/** Exit code of `emit` when the run did not accept the signal, so scripts can tell a refusal from an error (#159). */
+export const REFUSED_EXIT_CODE = 3;
+
 export function exitCodeForError(code: ErrorCode): number {
   switch (code) {
     case 'NOT_FOUND':
