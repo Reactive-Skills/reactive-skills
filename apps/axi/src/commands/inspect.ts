@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { FSMEngine } from '@reactive-skills/runtime';
+import yaml from 'js-yaml';
+import { SkillManifestSchema, type StateDefinition } from '@reactive-skills/runtime';
 import { AxiError } from '../errors.js';
 import { renderDetail, renderError, renderHelp, renderList, renderOutput } from '../toon.js';
 import { getSuggestions } from '../suggestions.js';
@@ -8,6 +9,22 @@ import { inspectJudgmentInputs } from './judgment-input-inspection.js';
 import { inspectGuard } from './guard-inspection.js';
 
 const SKILLS_DIR = path.resolve(process.cwd(), 'skills');
+
+/**
+ * List states with their substates, by full name.
+ * # Performance & Risk Budget
+ * - Tier: P0 (<5ms target)
+ * - Complexity: O(s), declared states
+ * - Cyclomatic Complexity (CC): target <=3
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=10
+ */
+function flattenStates(states: Record<string, StateDefinition>, prefix = ''): Array<{ name: string; state: StateDefinition }> {
+  return Object.entries(states).flatMap(([key, state]) => [
+    { name: prefix + key, state },
+    ...flattenStates(state.substates ?? {}, `${prefix}${key}.`),
+  ]);
+}
 
 /**
  * # Performance & Risk Budget
@@ -52,67 +69,40 @@ export async function inspectCommand(args: string[]): Promise<string> {
     if (stateIndex !== -1 || signalIndex !== -1) {
       return inspectGuard(skillYamlPath, stateIndex === -1 ? undefined : args[stateIndex + 1], signalIndex === -1 ? undefined : args[signalIndex + 1]);
     }
-    const engine = new FSMEngine({ skillDir: targetPath });
-    const manifest = engine.getManifest();
-
-    const stateNames = Object.keys(manifest.states || {});
-    let transitionCount = 0;
-
-    for (const stateName of stateNames) {
-      const state = manifest.states[stateName];
-      if (state?.transitions) {
-        transitionCount += Object.keys(state.transitions).length;
-      }
-    }
-
-    const metadata = {
-      name: manifest.name,
-      version: manifest.schema_version || 'unknown',
-      description: manifest.description || '',
-      initial_state: manifest.initial_state || 'START',
-      state_count: stateNames.length,
-      transition_count: transitionCount,
-    };
+    // Read the manifest only: opening an engine would start a run in this folder (#160).
+    const manifest = SkillManifestSchema.parse(yaml.load(fs.readFileSync(skillYamlPath, 'utf8')));
+    const states = flattenStates(manifest.states);
+    const allTransitions = states.flatMap(({ name, state }) =>
+      Object.entries(state.transitions ?? {}).map(([signal, trans]) => {
+        const transition = typeof trans === 'string' ? { target: trans } : trans;
+        const checks = [transition.guard, transition.guardFunction, transition.judgment && `judgment:${transition.judgment.type}`];
+        return { from_state: name, signal, target: transition.target, guard: checks.filter(Boolean).join('; ') };
+      })
+    );
 
     const lines: string[] = [];
-    lines.push(renderDetail('skill', metadata, [
+    lines.push(renderDetail('skill', {
+      name: manifest.name,
+      version: manifest.version || 'unknown',
+      schema_version: manifest.schema_version,
+      description: manifest.description,
+      initial_state: manifest.initial_state,
+      state_count: states.length,
+      transition_count: allTransitions.length,
+    }, [
       { type: 'field', key: 'name' },
       { type: 'field', key: 'version' },
+      { type: 'field', key: 'schema_version' },
       { type: 'field', key: 'description' },
       { type: 'field', key: 'initial_state' },
       { type: 'field', key: 'state_count' },
       { type: 'field', key: 'transition_count' },
     ]));
 
-    const statesList = stateNames.map(name => ({
-      name,
-      description: manifest.states[name]?.description || '',
-    }));
-    lines.push(renderList('states', statesList, [
+    lines.push(renderList('states', states.map(({ name, state }) => ({ name, description: state.description || '' })), [
       { type: 'field', key: 'name' },
       { type: 'field', key: 'description' },
     ]));
-
-    interface TransitionDef {
-      target: string;
-      guard?: string;
-    }
-
-    const allTransitions: Array<{ from_state: string; signal: string; target: string; guard: string }> = [];
-    for (const stateName of stateNames) {
-      const state = manifest.states[stateName];
-      if (state?.transitions) {
-        for (const [signal, trans] of Object.entries(state.transitions)) {
-          const transDef: TransitionDef = typeof trans === 'string' ? { target: trans } : trans;
-          allTransitions.push({
-            from_state: stateName,
-            signal,
-            target: transDef.target,
-            guard: transDef.guard || '',
-          });
-        }
-      }
-    }
 
     if (allTransitions.length > 0) {
       lines.push(renderList('transitions', allTransitions, [

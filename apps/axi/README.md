@@ -268,9 +268,11 @@ The JSON response lists adapter/destination classes, selected paths, missing req
 See [judgment input selection](../../docs/specs/judgment-input-selection.md) for the capability and local precondition format.
 
 Output (TOON format):
-- Skill metadata (name, version, description, state count, transition count)
-- States list with descriptions
-- Transitions with signals, targets, and guard expressions
+- Skill metadata (name, version, schema version, description, state count, transition count)
+- States and substates by full name, with descriptions
+- Transitions with signals, targets, and what decides them: guard expression, guard function file, or `judgment:<type>`
+
+Inspecting a skill does not start a run.
 
 #### validate
 
