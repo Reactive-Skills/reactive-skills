@@ -35,6 +35,7 @@ Changed files: `packages/runtime/src/telemetry/broker.ts`, `types.ts`, `core/job
 AXI selects one canonical workspace at the CLI boundary before opening a runtime store.
 `--workspace` takes precedence over `WORKSPACE_DIR`; subsequent commands discover recorded roots through a per-user root catalog and legacy ancestor stores.
 A store containing the caller's directory wins over other cataloged stores (reported as `other_workspace_stores`); `reset` refuses stores outside the caller's directory without an explicit root; new runs never start in another project's store, and only competing matches outside the caller's stores require an explicit root. Named `state` and `emit` calls cannot bootstrap unknown jobs, and `context.workspace_root` remains descriptive.
+Without `--job`, AXI commands that can start or change a run (`state`, `emit`, `approve`, `evidence`, `rebuild-sqlite`) use only a store that contains the caller's directory. When runs exist only elsewhere they fail, change nothing, and list `invoke` for the current folder and `--workspace` for the others; named jobs and read-only commands still reach other stores (#157).
 Job metadata now records optional `workspaceRoot`, preserving existing jobs without the field.
 Legacy text and compact JSON include workspace diagnostics, and job rows include each recorded root.
 The subdirectory emit regression from issue 26 is covered alongside all six issue 14 acceptance criteria.
@@ -410,7 +411,5 @@ The CI gate asserts p50 <25ms (the P1 budget) and p95 <50ms, since CI measured p
 The ledger append scaling test compares early and late median transition time (late <2x early) instead of p95. A CI probe over 600 runs on Node 22 and 24 measured a flat 12-13ms median, while the full parallel suite pushed late p95 to 129-282ms in three failing runs.
 
 `JobManager.resolveRunId` returns a run directory that has no `job.json` yet as that run, instead of scanning every run's metadata for an alias. Engine open called the scan up to six times, so open time grew with the number of runs (10ms to 73ms over 600 runs on CI).
-
-Without `--job`, AXI commands that can start or change a run (`state`, `emit`, `approve`, `evidence`, `rebuild-sqlite`) use only a store that contains the caller's directory. When runs exist only elsewhere they fail, change nothing, and list `invoke` for the current folder and `--workspace` for the others; named jobs and read-only commands still reach other stores (#157).
 
 The event ledger drops `idx_events_run_seq` and `idx_events_type`, which duplicated `UNIQUE(run_id, seq)` and `idx_events_type_seq`; write-ahead log bytes per append fell 16%, and older ledgers drop them on their next writable open.
