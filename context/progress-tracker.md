@@ -411,4 +411,6 @@ The ledger append scaling test compares early and late median transition time (l
 
 `JobManager.resolveRunId` returns a run directory that has no `job.json` yet as that run, instead of scanning every run's metadata for an alias. Engine open called the scan up to six times, so open time grew with the number of runs (10ms to 73ms over 600 runs on CI).
 
+`validate` accepts only full state names as transition and escalation targets and names the full target for a substate's short name; it also rejects a parent without `initial_substate` and an `initial_state` that is not top level. The engine refuses a transition or fallback to an unknown state with `SIGNAL_REFUSED` before a child skill starts or the transition is recorded (#156).
+
 The event ledger drops `idx_events_run_seq` and `idx_events_type`, which duplicated `UNIQUE(run_id, seq)` and `idx_events_type_seq`; write-ahead log bytes per append fell 16%, and older ledgers drop them on their next writable open.

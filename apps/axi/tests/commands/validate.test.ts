@@ -142,6 +142,73 @@ states:
     expect(process.exitCode).toBe(1);
   });
 
+  function validateManifest(yamlText: string): string[] {
+    const skillDir = path.join(tmpDir, 'skills', 'nested');
+    fs.mkdirSync(skillDir, { recursive: true });
+    fs.writeFileSync(path.join(skillDir, 'skill.yaml'), yamlText);
+    return validateSkill(skillDir).errors;
+  }
+
+  it('rejects the short name of a substate as a target and names the full one (#156)', () => {
+    const errors = validateManifest(`schema_version: 2.1.0
+name: nested
+description: Short substate names
+initial_state: UPGRADE
+states:
+  UPGRADE:
+    initial_substate: TEST
+    substates:
+      TEST:
+        transitions:
+          FAILED: FIX
+          PASSED: UPGRADE.FIX
+          CHECK:
+            target: DONE
+            judgment:
+              type: boolean
+              criterion: Is it done?
+              escalate:
+                target: FIX
+      FIX:
+        transitions:
+          FIXED: DONE
+  DONE:
+    description: Done
+`);
+    expect(errors).toContain('State "UPGRADE.TEST" transition on signal "FAILED" targets unknown state "FIX"; use the full name "UPGRADE.FIX"');
+    expect(errors).toContain('State "UPGRADE.TEST" transition on "CHECK" judgment escalates to unknown state "FIX"; use the full name "UPGRADE.FIX"');
+    expect(errors.filter((error) => error.includes('unknown state'))).toHaveLength(2);
+  });
+
+  it('rejects a parent state without initial_substate (#156)', () => {
+    const errors = validateManifest(`schema_version: 2.1.0
+name: nested
+description: Parent without a first substate
+initial_state: UPGRADE
+states:
+  UPGRADE:
+    substates:
+      TEST:
+        description: Test
+`);
+    expect(errors).toContain('State "UPGRADE" has substates but no initial_substate; set it to one of: TEST');
+  });
+
+  it.each(['TEST', 'UPGRADE.TEST'])('rejects the substate "%s" as initial_state (#156)', (initialState) => {
+    const errors = validateManifest(`schema_version: 2.1.0
+name: nested
+description: Nested initial state
+initial_state: ${initialState}
+states:
+  UPGRADE:
+    initial_substate: TEST
+    substates:
+      TEST:
+        description: Test
+`);
+    expect(errors).toContain(`initial_state "${initialState}" must be a top-level state`);
+  });
+
   it('throws NOT_FOUND when target path does not exist', async () => {
     await expect(validateCommand(['skills/non-existent-skill'])).rejects.toThrow(AxiError);
   });
