@@ -175,8 +175,11 @@ npx -y @reactive-skills/axi init my-skill
 Creates:
 - `skills/my-skill/skill.yaml`: skill manifest
 - `skills/my-skill/SKILL.md`: skill documentation
+- `skills/my-skill/STATECHART.md`: diagram of the state machine
 - `skills/my-skill/states/start.md`: initial state prompt
 - `skills/my-skill/states/done.md`: terminal state prompt
+
+Then edit the description in `SKILL.md`: agents read it to decide when to use the skill.
 
 #### capabilities
 
@@ -283,6 +286,10 @@ They warn when `min_probability` or `escalate` is used without requiring the `ju
 They fail on an invalid `context_paths` entry or a wrongly typed `context_paths` or `include_payload`, and warn on a `context_paths` entry that starts with `context.`, on either field combined with `adapter_hint: script`, and on either field used without requiring the `judgment.context_paths` capability; the last two warnings are skipped for judgments that opt into [judgment input selection](../../docs/specs/judgment-input-selection.md).
 Guard contract checks read `guards/*.yaml` and link each contract to the `skill.yaml` judgment with the same `snap_on.judgment.criterion`.
 They fail validation when a linked pair disagrees on type, threshold, escalate band, or accept band, and warn on unlinked contracts, inverted accept polarity, unenforced escalate bands, and `TODO` thresholds.
+
+Two warnings catch names that no longer match `skill.yaml`:
+- An inline guard reads `context.<name>`, and the skill neither declares nor sets that name.
+- `STATECHART.md` does not mention a state or signal. Only names are compared, so a removed state or a changed target is not noticed.
 
 `guardFunction` checks keep the path inside the skill directory, require a `.js`, `.mjs`, or `.cjs` extension, and require the file to exist.
 They also read each guard file as text, never importing or running it, and fail validation when its syntax does not match the module format Node will load it as:

@@ -165,6 +165,26 @@ function closestName(name: string, candidates: Iterable<string>): string | undef
   return [...candidates].find((candidate) => distance(name, candidate) <= 2);
 }
 
+/**
+ * Warn when STATECHART.md leaves out a state or signal. Compares names only: charts may group or shorten transitions (#161).
+ * # Performance & Risk Budget
+ * - Tier: P1 (<25ms target)
+ * - Complexity: O(b + n), chart bytes and declared names
+ * - Cyclomatic Complexity (CC): target <=5
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=10
+ */
+function lintStatechart(skillDir: string, names: Iterable<string>): string[] {
+  const chartPath = path.join(skillDir, 'STATECHART.md');
+  if (!fs.existsSync(chartPath)) return [];
+  const words = new Set(fs.readFileSync(chartPath, 'utf8').split(/\W+/));
+  // Charts written by `init` leave out the bypass state.
+  const missing = [...new Set(names)].filter((name) => name !== 'BYPASS_DETECTED' && !name.split(/\W+/).every((part) => words.has(part)));
+  if (missing.length === 0) return [];
+  const more = missing.length > 5 ? ` and ${missing.length - 5} more` : '';
+  return [`STATECHART.md does not mention ${missing.slice(0, 5).join(', ')}${more} from skill.yaml; update the chart`];
+}
+
 const GUARD_EXTENSIONS = ['.js', '.mjs', '.cjs'];
 
 /**
@@ -394,6 +414,7 @@ export function validateSkill(skillDir: string): SkillValidationResult {
 
   // 2. State & Substate Traversal
   const allStateNames = new Set<string>();
+  const signalNames = new Set<string>();
   const referencedTemplates = new Set<string>();
   let transitionCount = 0;
   let stateCount = 0;
@@ -419,6 +440,7 @@ export function validateSkill(skillDir: string): SkillValidationResult {
         // Count transitions
         if (sDef.transitions && typeof sDef.transitions === 'object') {
           transitionCount += Object.keys(sDef.transitions).length;
+          Object.keys(sDef.transitions).forEach((signal) => signalNames.add(signal));
         }
 
         // Check substates
@@ -532,6 +554,8 @@ export function validateSkill(skillDir: string): SkillValidationResult {
       }
     }
   }
+
+  warnings.push(...lintStatechart(skillDir, [...[...allStateNames].map((name) => name.slice(name.lastIndexOf('.') + 1)), ...signalNames]));
 
   // 6. SKILL.md & Bootloader Check
   const skillMdPath = path.join(skillDir, 'SKILL.md');

@@ -41,9 +41,10 @@ export function getSuggestions(ctx: SuggestionContext): string[] {
     case 'init':
       if (action === 'create' && skillName) {
         return [
+          'Edit the description in skills/' + skillName + '/SKILL.md: agents read it to decide when to use the skill',
+          'Edit skills/' + skillName + '/skill.yaml to customize the state machine, and update skills/' + skillName + '/STATECHART.md to match',
           'Run `reactive-skills-axi inspect skills/' + skillName + '` to see the statechart',
           'Run `reactive-skills-axi events` to watch the event ledger',
-          'Edit skills/' + skillName + '/skill.yaml to customize the state machine',
         ];
       }
       return [
