@@ -411,4 +411,6 @@ The ledger append scaling test compares early and late median transition time (l
 
 `JobManager.resolveRunId` returns a run directory that has no `job.json` yet as that run, instead of scanning every run's metadata for an alias. Engine open called the scan up to six times, so open time grew with the number of runs (10ms to 73ms over 600 runs on CI).
 
+Without `--job`, AXI commands that can start or change a run (`state`, `emit`, `approve`, `evidence`, `rebuild-sqlite`) use only a store that contains the caller's directory. When runs exist only elsewhere they fail, change nothing, and list `invoke` for the current folder and `--workspace` for the others; named jobs and read-only commands still reach other stores (#157).
+
 The event ledger drops `idx_events_run_seq` and `idx_events_type`, which duplicated `UNIQUE(run_id, seq)` and `idx_events_type_seq`; write-ahead log bytes per append fell 16%, and older ledgers drop them on their next writable open.
