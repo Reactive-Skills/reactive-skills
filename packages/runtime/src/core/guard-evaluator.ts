@@ -40,6 +40,28 @@ function describeJudgmentFailure(judgment: JudgmentDefinition, result: JudgmentR
 }
 
 /**
+ * Names an inline guard reads as `context.<name>`, ignoring text inside strings and built-in object methods.
+ * # Performance & Risk Budget
+ * - Tier: P0 (< 5ms)
+ * - Complexity: O(b), guard bytes
+ * - Cyclomatic Complexity (CC): target <= 3
+ * - Branch Coverage: target >= 90%
+ * - CRAP Score: target <= 10
+ */
+export function guardContextReads(guard: string): string[] {
+  const code = guard.replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+  const names = [...code.matchAll(/(?<![\w$.])context\??\.([A-Za-z_$][\w$]*)/g)].map((match) => match[1]);
+  return [...new Set(names)].filter((name) => !(name in Object.prototype));
+}
+
+/** Add the context values a refusing guard could not find, so a typo does not look like the agent's mistake (#158). */
+function withUnsetContext(reason: string, guard: string, context: Record<string, any> | undefined): string {
+  const unset = guardContextReads(guard).filter((name) => context?.[name] === undefined);
+  if (unset.length === 0) return reason;
+  return `${reason}${/[.!?]$/.test(reason) ? '' : '.'} Not set in context: ${unset.join(', ')}.`;
+}
+
+/**
  * Guard Evaluator: Safely checks transition guards and domain invariants inside an isolated sandbox
  */
 export class GuardEvaluator {
@@ -199,7 +221,7 @@ export class GuardEvaluator {
 
         return {
           passed,
-          ...(passed ? {} : { error: guardMessage?.trim() ? guardMessage : `Guard refused: ${guardExpr}` }),
+          ...(passed ? {} : { error: withUnsetContext(guardMessage?.trim() ? guardMessage : `Guard refused: ${guardExpr}`, guardExpr, evalContext.context) }),
           judgmentResult,
           fallbackTriggered,
           fallbackTarget,
@@ -213,9 +235,10 @@ export class GuardEvaluator {
         fallbackTarget,
       };
     } catch (err: any) {
+      const reason = `Guard evaluation failed: ${err.message}`;
       return {
         passed: false,
-        error: `Guard evaluation failed: ${err.message}`,
+        error: guardExpr && !guardFunctionPath ? withUnsetContext(reason, guardExpr, evalContext.context) : reason,
         judgmentResult, fallbackTriggered, fallbackTarget,
       };
     }

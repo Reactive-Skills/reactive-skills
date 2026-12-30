@@ -4,7 +4,7 @@ import type { SkillManifest, StateDefinition, TransitionDefinition } from './typ
 export const CONTEXT_WRITE_POLICY_CAPABILITY = 'context.write_policy';
 
 /** Context keys the runtime itself writes from human responses; a manifest cannot make them read-only. */
-const RUNTIME_OWNED_KEYS: Record<string, true> = { user_feedback: true, user_choice: true };
+export const RUNTIME_OWNED_KEYS: Record<string, true> = { user_feedback: true, user_choice: true };
 
 export interface ContextWritePolicyIssue {
   path: (string | number)[];

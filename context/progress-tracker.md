@@ -38,6 +38,7 @@ A store containing the caller's directory wins over other cataloged stores (repo
 Without `--job`, AXI commands that can start or change a run (`state`, `emit`, `approve`, `evidence`, `rebuild-sqlite`) use only a store that contains the caller's directory. When runs exist only elsewhere they fail, change nothing, and list `invoke` for the current folder and `--workspace` for the others; named jobs and read-only commands still reach other stores (#157).
 Commands that report an error exit with 1 instead of 0, and `emit` exits with 3 when the run does not accept the signal. An unknown signal gets a `refusal_reason` with the accepted signals, added by the CLI; the engine still treats it as a no-op (#159).
 `inspect` reads the manifest without starting a run, lists substates by full name, shows guard functions and `judgment:<type>` next to guard expressions, and prints `version` and `schema_version` separately with the same counts as `validate` (#160).
+`validate` warns when an inline guard reads a `context` name that `skill.yaml` does not declare, set, or mention as `contextUpdates.<name>`, and suggests a close match. A refusal from an inline guard ends with the context values it could not find (#158).
 Job metadata now records optional `workspaceRoot`, preserving existing jobs without the field.
 Legacy text and compact JSON include workspace diagnostics, and job rows include each recorded root.
 The subdirectory emit regression from issue 26 is covered alongside all six issue 14 acceptance criteria.

@@ -35,7 +35,7 @@ export * from './telemetry/port-selection.js';
 export * from './telemetry/dashboard.js';
 export * from './core/state-view.js';
 export * from './core/payload-contract.js';
-export { CONTEXT_WRITE_POLICY_CAPABILITY, hasContextWritePolicy } from './core/context-write-policy.js';
+export { CONTEXT_WRITE_POLICY_CAPABILITY, RUNTIME_OWNED_KEYS, hasContextWritePolicy } from './core/context-write-policy.js';
 export {
   RUNTIME_ACTIONS_CAPABILITY,
   RuntimeActionSchema,

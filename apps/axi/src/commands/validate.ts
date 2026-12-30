@@ -4,8 +4,10 @@ import yaml from 'js-yaml';
 import {
   createReactiveBootloaderReference,
   CONTEXT_WRITE_POLICY_CAPABILITY,
+  guardContextReads,
   hasContextWritePolicy,
   inspectGuardModuleFormat,
+  RUNTIME_OWNED_KEYS,
   SkillManifestSchema,
   SkillManifest,
 } from '@reactive-skills/runtime';
@@ -104,6 +106,63 @@ function lintGuardExpression(guard: string, contextKeys: string[], stateName: st
   }
 
   return warnings;
+}
+
+/**
+ * Context names the manifest declares, sets, or mentions as `contextUpdates.<name>`.
+ * # Performance & Risk Budget
+ * - Tier: P1 (<25ms target)
+ * - Complexity: O(b + s + t), manifest bytes, states and transitions
+ * - Cyclomatic Complexity (CC): target <=10
+ * - Branch Coverage: target >=80%
+ * - CRAP Score: target <=15
+ */
+function declaredContextNames(manifest: any, rawContent: string): Set<string> {
+  const names = new Set<string>([
+    ...Object.keys(RUNTIME_OWNED_KEYS),
+    ...(Array.isArray(manifest.context_keys) ? manifest.context_keys : []),
+    ...Object.keys(manifest.default_context ?? {}),
+    ...[...rawContent.matchAll(/contextUpdates\??\.([A-Za-z_$][\w$]*)/g)].map((match) => match[1]),
+  ]);
+  const pending: any[] = Object.values(manifest.states ?? {});
+  while (pending.length > 0) {
+    const state = pending.pop();
+    for (const action of [state?.on_enter, state?.on_exit].flat()) {
+      Object.keys(action?.set_context ?? {}).forEach((name) => names.add(name));
+    }
+    if (state?.runtime_action?.record_as) names.add(state.runtime_action.record_as);
+    for (const transition of Object.values<any>(state?.transitions ?? {})) {
+      if (Array.isArray(transition?.writes)) transition.writes.forEach((name: string) => names.add(name));
+    }
+    pending.push(...Object.values(state?.substates ?? {}));
+  }
+  return names;
+}
+
+/**
+ * Find a declared name within two edits, so a warning can suggest the intended one.
+ * # Performance & Risk Budget
+ * - Tier: P0 (<5ms target)
+ * - Complexity: O(n * k²), candidates and name length
+ * - Cyclomatic Complexity (CC): target <=5
+ * - Branch Coverage: target >=90%
+ * - CRAP Score: target <=10
+ */
+function closestName(name: string, candidates: Iterable<string>): string | undefined {
+  const distance = (a: string, b: string): number => {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) {
+        next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+      }
+      row = next;
+    }
+    return row[b.length];
+  };
+  // Short names are all close to each other, so they get no suggestion.
+  if (name.length < 4) return undefined;
+  return [...candidates].find((candidate) => distance(name, candidate) <= 2);
 }
 
 const GUARD_EXTENSIONS = ['.js', '.mjs', '.cjs'];
@@ -392,6 +451,8 @@ export function validateSkill(skillDir: string): SkillValidationResult {
     ? parsed.context_keys.filter((key: unknown): key is string => typeof key === 'string')
     : [];
 
+  const declaredNames = declaredContextNames(parsed, rawContent);
+
   function validateTransitions(statesObj: Record<string, any>, prefix = '') {
     if (!statesObj || typeof statesObj !== 'object') return;
 
@@ -425,6 +486,12 @@ export function validateSkill(skillDir: string): SkillValidationResult {
               errors.push(`State "${fullName}" transition on "${signal}" has invalid guard syntax: ${guardErr.message}`);
             }
             warnings.push(...lintGuardExpression(guard, contextKeys, fullName, signal));
+            for (const name of guardContextReads(guard).filter((read) => !declaredNames.has(read))) {
+              const close = closestName(name, declaredNames);
+              warnings.push(
+                `State "${fullName}" transition on "${signal}" guard reads context.${name}, which skill.yaml does not declare; ${close ? `did you mean context.${close}? Otherwise ` : ''}add it to context_keys or default_context`
+              );
+            }
           }
         }
       }

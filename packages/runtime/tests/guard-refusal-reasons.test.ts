@@ -12,6 +12,8 @@ schema_version: "2.0.0"
 name: guard-skill
 description: "Guard refusal fixture"
 initial_state: REVIEW
+default_context:
+  listed: 4
 states:
   REVIEW:
     description: "Review"
@@ -29,6 +31,19 @@ states:
       CHECK_PLAIN:
         target: DONE
         guard: "payload.ok === true"
+      CHECK_CONTEXT:
+        target: DONE
+        guard: "payload.covered === context.lsited"
+      CHECK_CONTEXT_MESSAGE:
+        target: DONE
+        guard: "payload.covered === context.lsited"
+        guard_message: "Cover every listed item."
+      CHECK_CONTEXT_THROWS:
+        target: DONE
+        guard: "context.lsited.length > 0"
+      CHECK_CONTEXT_SET:
+        target: DONE
+        guard: "payload.covered === context.listed && payload.note !== 'context.missing'"
   DONE:
     description: "Done"
 `;
@@ -106,6 +121,19 @@ describe('Guard refusal reasons (#32)', () => {
 
     expect(inline.refusalReason).toBe('Guard refused: payload.ok === true');
     expect(fn.refusalReason).toBe('Guard function guards/boolean.js refused');
+  });
+
+  it.each([
+    ['CHECK_CONTEXT', 'Guard refused: payload.covered === context.lsited. Not set in context: lsited.'],
+    ['CHECK_CONTEXT_MESSAGE', 'Cover every listed item. Not set in context: lsited.'],
+    ['CHECK_CONTEXT_THROWS', /^Guard evaluation failed: .*\. Not set in context: lsited\.$/],
+    ['CHECK_CONTEXT_SET', "Guard refused: payload.covered === context.listed && payload.note !== 'context.missing'"],
+  ])('says which context values a refusing guard could not find: %s (#158)', async (signal, reason) => {
+    const refused = await newEngine().handleSignal(signal, { covered: 3 });
+
+    expect(refused.transitioned).toBe(false);
+    if (typeof reason === 'string') expect(refused.refusalReason).toBe(reason);
+    else expect(refused.refusalReason).toMatch(reason);
   });
 
   it('keeps boolean guards working unchanged (criterion 23)', async () => {
