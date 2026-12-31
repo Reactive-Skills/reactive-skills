@@ -5,16 +5,16 @@
 [![CI](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/Reactive-Skills/reactive-skills/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![npm version](https://img.shields.io/npm/v/@reactive-skills/axi.svg)](https://www.npmjs.com/package/@reactive-skills/axi)
-[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.24.0)
+[![Release Notes](https://img.shields.io/github/v/release/Reactive-Skills/reactive-skills?label=release%20notes)](https://github.com/Reactive-Skills/reactive-skills/releases/tag/v0.24.1)
 
 ---
 
-> 🚀 **What's New in v0.24.0:**
-> - Behavior change: CLI errors exit with 1 and refused signals with 3, instead of 0.
-> - Behavior change: `emit`, `state` and other commands that change a run stay in the current folder unless you pass `--job` or `--workspace`.
-> - `validate` rejects targets that would leave a run stuck, and warns about undeclared context names in guards and an outdated `STATECHART.md`.
+> 🚀 **What's New in v0.24.1:**
+> - A busy machine no longer makes a guard refuse a valid signal.
+> - If a guard runs out of time, the reason says that the signal itself was not judged.
+> - No breaking changes since 0.24.0. That release changed exit codes and which run a command uses; see its [upgrade checklist](docs/releases/v0.24.0.md).
 >
-> [Release Notes and Upgrade Checklist →](docs/releases/v0.24.0.md) · [View Changelog](CHANGELOG.md)
+> [Release Notes →](docs/releases/v0.24.1.md) · [View Changelog](CHANGELOG.md)
 
 ---
 

@@ -4,12 +4,12 @@ AXI-compliant CLI for Reactive Skills Architecture: state, emit, events in TOON 
 
 This is a CLI-only package with the `reactive-skills-axi` and `axi` commands; use `@reactive-skills/runtime` for the programmatic SDK.
 
-> 🚀 **What's New in v0.24.0:**
-> - Behavior change: errors exit with 1 and refused signals with 3, instead of 0. An unknown signal lists the accepted ones.
-> - Behavior change: commands that change a run stay in the current folder unless you pass `--job` or `--workspace`.
-> - `inspect` shows substates, guard functions and judgments without starting a run; its `version` is now the skill's own version.
+> 🚀 **What's New in v0.24.1:**
+> - A busy machine no longer makes a guard refuse a valid signal.
+> - If a guard runs out of time, the reason says that the signal itself was not judged.
+> - No breaking changes since 0.24.0. That release changed exit codes and which run a command uses; see its [upgrade checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.0.md).
 >
-> [Release Notes and Upgrade Checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
+> [Release Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.1.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
 
 ## Quickstart
 
