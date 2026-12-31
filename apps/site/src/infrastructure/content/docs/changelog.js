@@ -8,6 +8,18 @@ export const changelog = {
   href: '/docs/changelog',
   sections: [
   {
+    "id": "v0-24-1",
+    "heading": "v0.24.1 (2026-12-31)",
+    "blocks": [
+      {
+        "type": "list",
+        "items": [
+          "fix(runtime): do not refuse a valid signal on a busy machine (#171) (#174)"
+        ]
+      }
+    ]
+  },
+  {
     "id": "v0-24-0",
     "heading": "v0.24.0 (2026-12-30)",
     "blocks": [

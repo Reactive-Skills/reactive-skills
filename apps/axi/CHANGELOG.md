@@ -1,4 +1,8 @@
 
+## [0.24.1] - 2026-12-31
+
+- fix(runtime): do not refuse a valid signal on a busy machine (#171) (#174) (fd1bfd9)
+
 ## [0.24.0] - 2026-12-30
 
 - fix(axi): name the skill description after init and notice an outdated chart (#161) (#169) (8d38f69)

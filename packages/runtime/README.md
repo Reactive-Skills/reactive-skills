@@ -2,12 +2,12 @@
 
 Reactive Skills Architecture (RSA) core runtime: FSM engine, event store, guard evaluator, projection engine, job manager, and MCP server.
 
-> 🚀 **What's New in v0.24.0:**
-> - The engine refuses a transition to an unknown state, and the run stays where it was.
-> - A refusal from an inline guard names the context values that were missing.
-> - New runs start faster in projects with many earlier runs.
+> 🚀 **What's New in v0.24.1:**
+> - A busy machine no longer makes a guard refuse a valid signal.
+> - If a guard runs out of time, the reason says that the signal itself was not judged.
+> - No breaking changes since 0.24.0. That release changed exit codes and which run a command uses; see its [upgrade checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.0.md).
 >
-> [Release Notes and Upgrade Checklist](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.0.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
+> [Release Notes](https://github.com/Reactive-Skills/reactive-skills/blob/main/docs/releases/v0.24.1.md) · [View Changelog](https://github.com/Reactive-Skills/reactive-skills/blob/main/CHANGELOG.md)
 
 ## Quickstart
 
