@@ -12,6 +12,7 @@ import { decideJudgment, resolveJudgmentThreshold } from './judgment-thresholds.
 import { scopeJudgmentContext } from './judgment-context.js';
 import { JudgmentExecution, JudgmentTimeoutError } from './judgment-execution.js';
 import { prepareJudgmentInput, usesJudgmentInputOptions } from './judgment-input.js';
+import { runExpression } from './expression-sandbox.js';
 
 interface TypeSafeClientLike {
   systemOne(
@@ -164,7 +165,7 @@ export class ScriptJudgmentAdapter implements JudgmentAdapter {
     evalContext: GuardEvaluationContext
   ): Promise<JudgmentResult> {
     const startTime = performance.now();
-    const sandbox = {
+    const sandbox = () => ({
       event: JSON.parse(JSON.stringify(evalContext.event || {})),
       context: JSON.parse(JSON.stringify(evalContext.context || {})),
       state: String(evalContext.currentState),
@@ -177,10 +178,6 @@ export class ScriptJudgmentAdapter implements JudgmentAdapter {
       Object,
       Math,
       JSON,
-    };
-
-    const vmContext = vm.createContext(sandbox, {
-      codeGeneration: { strings: false, wasm: false },
     });
 
     // An executable criterion is always decided by running it, and fails closed if it throws.
@@ -188,7 +185,7 @@ export class ScriptJudgmentAdapter implements JudgmentAdapter {
     const executable = isExecutableCriterion(req.criterion);
     const payload = evalContext.event?.payload;
     const run = (wrapper: 'Boolean' | 'String' | 'Number'): unknown =>
-      new vm.Script(`"use strict"; ${wrapper}(${req.criterion})`).runInContext(vmContext, { timeout: 100 });
+      runExpression(`"use strict"; ${wrapper}(${req.criterion})`, sandbox);
     const finish = (result: Omit<JudgmentResult, 'adapterName' | 'latencyMs'>): JudgmentResult => ({
       ...result,
       adapterName: this.id,

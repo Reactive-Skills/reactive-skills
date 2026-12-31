@@ -1,10 +1,10 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 import { SignalEvent, JudgmentDefinition, JudgmentResult } from './types.js';
 import { JudgmentEngine } from './judgment-engine.js';
 import { inspectGuardModuleFormat } from './guard-module-format.js';
+import { EXPRESSION_TIMEOUT_CODE, runExpression } from './expression-sandbox.js';
 
 export interface GuardEvaluationContext {
   event: SignalEvent;
@@ -193,7 +193,7 @@ export class GuardEvaluator {
       // 2. Evaluate inline expression using hardened node:vm sandbox
       if (guardExpr) {
         // Deep clone / sanitize sandbox variables to prevent prototype pollution or escape
-        const sandbox = {
+        const sandbox = () => ({
           event: JSON.parse(JSON.stringify(evalContext.event)),
           context: JSON.parse(JSON.stringify(evalContext.context || {})),
           currentState: String(evalContext.currentState),
@@ -206,18 +206,9 @@ export class GuardEvaluator {
           Object,
           Math,
           JSON,
-        };
-
-        const vmContext = vm.createContext(sandbox, {
-          codeGeneration: {
-            strings: false, // Disable eval / new Function inside guard
-            wasm: false,
-          },
         });
 
-        // Wrap expression safely with 100ms timeout
-        const script = new vm.Script(`"use strict"; Boolean(${guardExpr})`);
-        const passed = Boolean(script.runInContext(vmContext, { timeout: 100 }));
+        const passed = Boolean(runExpression(`"use strict"; Boolean(${guardExpr})`, sandbox));
 
         return {
           passed,
@@ -235,7 +226,7 @@ export class GuardEvaluator {
         fallbackTarget,
       };
     } catch (err: any) {
-      const reason = `Guard evaluation failed: ${err.message}`;
+      const reason = `Guard evaluation failed: ${err.message}${err.code === EXPRESSION_TIMEOUT_CODE ? ' The signal itself was not judged.' : ''}`;
       return {
         passed: false,
         error: guardExpr && !guardFunctionPath ? withUnsetContext(reason, guardExpr, evalContext.context) : reason,

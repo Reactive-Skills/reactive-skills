@@ -204,7 +204,7 @@ The runtime runs on your machine with your privileges. What it executes depends 
 | Skill content | What happens | Privileges |
 | --- | --- | --- |
 | `guardFunction` files | Loaded with `import()` in the runtime process when a transition is evaluated. | The full privileges of the process: files, environment variables, network, and child processes. |
-| Inline `guard` expressions | Evaluated in `node:vm` with a 100 ms limit. | Not a boundary. A crafted expression can reach the host. |
+| Inline `guard` expressions | Evaluated in `node:vm` and stopped after about 100 ms of CPU time. | Not a boundary. A crafted expression can reach the host. |
 | Judgment criteria | Evaluated the same way when they compile as an expression; otherwise sent to a configured model. | As inline guards. |
 | `on_enter` and `on_exit` hooks | Emit signals and set context. They do not run commands. | None beyond the state machine. |
 | Prompt slices, state prompts, templates | Read by the agent. The agent may follow them with its own tools, under its own permission settings. | Whatever the agent's tools allow. |
