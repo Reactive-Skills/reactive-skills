@@ -10,7 +10,7 @@
 | Schema Validation | Zod v3.23+ |
 | Manifest Parsing | js-yaml v4.1+ |
 | Deliverable Projections | Handlebars v4.7+ |
-| Sandbox Guard Evaluation | `node:vm` (`vm.createContext`, 100ms timeout) |
+| Sandbox Guard Evaluation | `node:vm` (`vm.createContext`, about 100ms of CPU time) |
 | Testing & Verification | Vitest v3.0+, tsx |
 | Visual Review | Lavish Editor (Tailwind CSS v4 + DaisyUI v5) |
 | Marketing Site | Next.js (`apps/site/`) |

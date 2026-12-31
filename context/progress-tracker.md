@@ -40,6 +40,7 @@ Commands that report an error exit with 1 instead of 0, and `emit` exits with 3 
 `inspect` reads the manifest without starting a run, lists substates by full name, shows guard functions and `judgment:<type>` next to guard expressions, and prints `version` and `schema_version` separately with the same counts as `validate` (#160).
 `validate` warns when an inline guard reads a `context` name that `skill.yaml` does not declare, set, or mention as `contextUpdates.<name>`, and suggests a close match. A refusal from an inline guard ends with the context values it could not find (#158).
 The first next step after `init` is to edit the `SKILL.md` description. `validate` warns when `STATECHART.md` does not mention a state or signal from `skill.yaml`; it compares names only and skips `BYPASS_DETECTED` (#161).
+Inline guards, executable criteria and runtime action expressions run through `core/expression-sandbox.ts`, which repeats a timed-out expression that used little CPU time, so a busy machine no longer refuses a valid signal (#171).
 Job metadata now records optional `workspaceRoot`, preserving existing jobs without the field.
 Legacy text and compact JSON include workspace diagnostics, and job rows include each recorded root.
 The subdirectory emit regression from issue 26 is covered alongside all six issue 14 acceptance criteria.

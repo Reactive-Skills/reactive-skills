@@ -8,6 +8,7 @@
 - `packages/runtime/src/core/evidence-resolver.ts`: Explicit manifest field schemas and ephemeral evidence views for guards, replay and projections.
 - `packages/runtime/src/core/jsonl-checkpoint.ts`: Skill-wide JSONL byte certificates, bounded chunk hashing and complete open-time verification.
 - `packages/runtime/src/core/guard-evaluator.ts`: Sandbox evaluator for transition conditions.
+- `packages/runtime/src/core/expression-sandbox.ts`: Runs short manifest expressions with a CPU time limit.
 - `packages/runtime/src/core/payload-contract.ts`: Authored payload schemas, bounded declaration consistency checks, shared requirements rendering and contained guard-source inspection.
 - `packages/runtime/src/core/payload-guard.ts`: Structural payload refusal before the unchanged guard evaluator.
 - `packages/runtime/src/core/context-write-policy.ts`: `readonly_context_keys` and `context_writes: declared` rules: keys a signal writes, refusal reasons and manifest validation issues (`docs/context-write-policy.md`).

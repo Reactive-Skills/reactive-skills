@@ -1,6 +1,6 @@
 import path from 'node:path';
-import vm from 'node:vm';
 import { z } from 'zod';
+import { runExpression } from './expression-sandbox.js';
 import { validateContextPath } from './judgment-context.js';
 import type { SignalEvent, SkillManifest, StateDefinition, TransitionDefinition } from './types.js';
 
@@ -13,7 +13,6 @@ export const RUNTIME_ACTION_COMPLETED = 'RUNTIME_ACTION_COMPLETED';
 export const RUNTIME_OUTPUT_TAIL_BYTES = 2048;
 export const MAX_RUNTIME_TIMEOUT_MS = 600_000;
 const MAX_SCHEMA_ERRORS = 5;
-const EXPRESSION_TIMEOUT_MS = 100;
 
 const literal = z.string().max(4096).refine((value) => !value.includes('{{'), {
   message: 'Runtime action arguments are literal; templates and context values are never interpolated',
@@ -291,7 +290,7 @@ function validateObject(schema: JsonSchemaNode, value: Record<string, unknown>, 
 /**
  * Evaluate the pure action kinds over a copy of recorded context. No filesystem, process or network access.
  * # Performance & Risk Budget
- * - Tier: P0 (< 5ms; expressions are cut off at 100ms); Complexity: O(c + v), context copy and validated value
+ * - Tier: P0 (< 5ms; endless expressions are stopped); Complexity: O(c + v), context copy and validated value
  * - Cyclomatic Complexity (CC): 4
  * - Branch Coverage: target 100%
  * - CRAP Score: target <= 4.0
@@ -306,8 +305,7 @@ export function evaluatePureRuntimeAction(
     return { valid: errors.length === 0, ...(errors.length ? { errors } : {}) };
   }
   try {
-    const sandbox = vm.createContext({ context: copy, Math, Number, String, Boolean, Array, Object, JSON }, { codeGeneration: { strings: false, wasm: false } });
-    const value = new vm.Script(`"use strict"; (${action.expression})`).runInContext(sandbox, { timeout: EXPRESSION_TIMEOUT_MS });
+    const value = runExpression(`"use strict"; (${action.expression})`, () => ({ context: structuredClone(copy), Math, Number, String, Boolean, Array, Object, JSON }));
     return { value: typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string' || value === null ? value : String(value) };
   } catch (error) {
     return { error: `Expression failed: ${(error as Error).message}` };
